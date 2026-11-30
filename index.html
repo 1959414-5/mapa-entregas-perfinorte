@@ -3295,6 +3295,81 @@ button,input,select,textarea{font-family:var(--font-ui);}
 @media(max-width:600px){.trips-action-form-grid{grid-template-columns:1fr;}.trips-action-form-grid .span-2{grid-column:1;}.trips-action-modal .trips-modal-body{padding:16px;}}
 
 </style>
+<style>
+/* Modal de justificativa de atraso: tema claro e sidebar direita */
+#modalJustificativaAtraso{padding:24px;background:rgba(17,31,48,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+#modalJustificativaAtraso .modal-justificativa{width:min(980px,96vw);max-width:96vw;max-height:min(90dvh,790px);display:flex;flex-direction:column;overflow:hidden;background:#fff!important;color:#1c2e42!important;border:1px solid #dce5ed!important;border-radius:17px!important;box-shadow:0 28px 90px rgba(15,31,49,.24)!important;}
+#modalJustificativaAtraso .atraso-modal-header{flex:0 0 auto;min-height:94px;padding:22px 28px;align-items:center;background:#fff!important;border-bottom:1px solid #e8edf2!important;}
+#modalJustificativaAtraso .atraso-heading-copy{min-width:0;}
+#modalJustificativaAtraso .modal-kicker{margin-bottom:6px;color:#668096!important;font:800 9px var(--font-mono);letter-spacing:.13em;}
+#modalJustificativaAtraso .modal-header h2{margin:0;color:#1d3148!important;font-size:20px;font-weight:800;letter-spacing:-.025em;}
+#modalJustificativaAtraso .atraso-heading-copy p{margin:5px 0 0;color:#728397;font-size:11px;line-height:1.45;}
+#modalJustificativaAtraso .atraso-modal-close{width:34px;height:34px;display:grid;place-items:center;border:1px solid #e1e8ef;border-radius:9px;background:#f7f9fb;color:#64788b!important;font-size:21px;transition:background .16s,border-color .16s,color .16s;}
+#modalJustificativaAtraso .atraso-modal-close:hover{background:#edf3f7;border-color:#cbd8e3;color:#243b52!important;}
+#modalJustificativaAtraso .atraso-layout{display:grid!important;grid-template-columns:minmax(0,1fr) 310px;flex:1 1 auto;min-height:0;padding:0!important;gap:0!important;overflow:auto;background:#fff;}
+#modalJustificativaAtraso .atraso-form-main{min-width:0;display:flex;flex-direction:column;gap:22px;padding:26px 30px 28px;background:#fff;}
+#modalJustificativaAtraso .atraso-section-heading{display:flex;align-items:center;gap:12px;}
+#modalJustificativaAtraso .atraso-section-index{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#edf4f8;color:#47728e;font:800 11px var(--font-mono);}
+#modalJustificativaAtraso .atraso-section-heading strong{display:block;color:#253b52;font-size:13px;font-weight:800;}
+#modalJustificativaAtraso .atraso-section-heading p{margin:4px 0 0;color:#8190a0;font-size:10px;line-height:1.4;}
+#modalJustificativaAtraso .atraso-field{display:flex;flex-direction:column;gap:9px;min-width:0;}
+#modalJustificativaAtraso .atraso-field label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#34495e!important;font-size:11px!important;font-weight:800!important;}
+#modalJustificativaAtraso .atraso-required{color:#b45336!important;font-size:9px;font-weight:750!important;}
+#modalJustificativaAtraso .atraso-optional{color:#8b98a6!important;font-size:9px;font-weight:500!important;}
+#modalJustificativaAtraso .atraso-select-shell{position:relative;width:100%;}
+#modalJustificativaAtraso .atraso-select-shell select{width:100%;min-height:48px!important;height:48px!important;appearance:none;-webkit-appearance:none;padding:0 46px 0 14px!important;border:1px solid #d6e0e9!important;border-radius:10px!important;outline:none;background:#fff!important;color:#263c52!important;font:650 12px var(--font-ui)!important;box-shadow:0 1px 2px rgba(26,48,70,.025);cursor:pointer;transition:border-color .16s,box-shadow .16s;}
+#modalJustificativaAtraso .atraso-select-shell select:focus{border-color:#5c91ad!important;box-shadow:0 0 0 3px rgba(81,139,171,.14);}
+#modalJustificativaAtraso .atraso-select-shell select:invalid{color:#98a5b2!important;}
+#modalJustificativaAtraso .atraso-select-shell option,#modalJustificativaAtraso .atraso-select-shell optgroup{color:#263c52;background:#fff;}
+#modalJustificativaAtraso .atraso-select-chevron{position:absolute;top:50%;right:16px;transform:translateY(-55%);color:#647c90;font-size:20px;pointer-events:none;}
+#modalJustificativaAtraso .atraso-exemplo{min-height:40px;display:flex;align-items:center;padding:10px 12px;border:1px solid #e5ebf0;border-radius:9px;background:#f7f9fb!important;color:#718195!important;font-size:10px;line-height:1.5;}
+#modalJustificativaAtraso .atraso-observation-field{margin-top:1px;}
+#modalJustificativaAtraso .atraso-observacao{display:block;width:100%;min-height:116px;resize:vertical;padding:12px 13px;border:1px solid #d9e2ea;border-radius:10px;outline:none;background:#fff!important;color:#263c52!important;font:12px/1.5 var(--font-ui)!important;transition:border-color .16s,box-shadow .16s;}
+#modalJustificativaAtraso .atraso-observacao::placeholder{color:#a2adb8;}
+#modalJustificativaAtraso .atraso-observacao:focus{border-color:#5c91ad;box-shadow:0 0 0 3px rgba(81,139,171,.12);}
+#modalJustificativaAtraso .atraso-field-hint{color:#8a98a7;font-size:9px;line-height:1.45;}
+#modalJustificativaAtraso .atraso-erro{padding:10px 12px;border:1px solid #f1c7c2;border-radius:8px;background:#fff5f4;color:#a9433d!important;font-size:10px;line-height:1.45;}
+#modalJustificativaAtraso .atraso-sidebar{min-width:0;display:flex;flex-direction:column;gap:19px;padding:25px 22px;border-left:1px solid #e5ebf0;background:#f5f8fb;}
+#modalJustificativaAtraso .atraso-sidebar-heading h3{margin:13px 0 5px;color:#263d54;font-size:14px;font-weight:850;letter-spacing:-.01em;}
+#modalJustificativaAtraso .atraso-sidebar-heading p{margin:0;color:#8190a0;font-size:10px;line-height:1.5;}
+#modalJustificativaAtraso .atraso-status-pill{display:inline-flex;align-items:center;gap:7px;min-height:25px;padding:0 9px;border:1px solid #f0d8bd;border-radius:99px;background:#fff8f0;color:#a96830;font-size:8px;font-weight:850;letter-spacing:.055em;text-transform:uppercase;}
+#modalJustificativaAtraso .atraso-status-pill span{width:6px;height:6px;border-radius:50%;background:#d98a45;}
+#modalJustificativaAtraso .atraso-detalhe{display:flex;flex-direction:column;gap:0;padding:15px;border:1px solid #e0e8ef;border-radius:11px;background:#fff!important;color:#31475c!important;font-size:10px;line-height:1.5;box-shadow:0 2px 7px rgba(30,55,80,.025);}
+#modalJustificativaAtraso .atraso-detalhe-cliente{color:#263d54;font-size:13px;font-weight:850;line-height:1.35;overflow-wrap:anywhere;}
+#modalJustificativaAtraso .atraso-detalhe-codigo{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#8391a0;font-size:9px;}
+#modalJustificativaAtraso .atraso-detalhe-codigo strong{color:#53697e;font-weight:800;}
+#modalJustificativaAtraso .atraso-detalhe-separator{height:1px;margin:14px 0 12px;background:#edf1f4;}
+#modalJustificativaAtraso .atraso-detalhe-row{display:flex;flex-direction:column;gap:4px;padding:7px 0;}
+#modalJustificativaAtraso .atraso-detalhe-row span{color:#8794a2;font-size:9px;}
+#modalJustificativaAtraso .atraso-detalhe-row strong{color:#354c62;font-size:10px;font-weight:750;}
+#modalJustificativaAtraso .atraso-sidebar-note{display:flex;align-items:flex-start;gap:9px;margin-top:auto;padding:11px;border:1px solid #e1eaf0;border-radius:9px;background:#eef4f8;}
+#modalJustificativaAtraso .atraso-note-icon{width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;border-radius:50%;background:#dceaf2;color:#4c7894;font:800 10px var(--font-ui);}
+#modalJustificativaAtraso .atraso-sidebar-note p{margin:0;color:#6f8294;font-size:9px;line-height:1.5;}
+#modalJustificativaAtraso .atraso-modal-footer{flex:0 0 auto;min-height:72px;padding:14px 24px;border-top:1px solid #e8edf2!important;background:#fff;}
+#modalJustificativaAtraso .atraso-cancel-button{min-height:39px;padding:0 16px;border:1px solid #dbe3ea!important;border-radius:9px!important;background:#fff!important;color:#566b7e!important;font-size:11px;font-weight:750;}
+#modalJustificativaAtraso .atraso-cancel-button:hover{background:#f6f8fa!important;}
+#modalJustificativaAtraso .atraso-confirm-button{min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 17px;border:1px solid #e18a42!important;border-radius:9px!important;background:linear-gradient(135deg,#f5a04e,#e98938)!important;color:#2e1b0b!important;font-size:11px;font-weight:850;box-shadow:0 3px 8px rgba(211,119,48,.15);}
+#modalJustificativaAtraso .atraso-confirm-button span{font-size:16px;line-height:1;}
+#modalJustificativaAtraso .atraso-confirm-button:hover{filter:brightness(1.035);}
+#modalJustificativaAtraso .atraso-confirm-button:disabled{opacity:.58;cursor:wait;}
+@media(max-width:820px){
+#modalJustificativaAtraso{padding:12px;}
+#modalJustificativaAtraso .modal-justificativa{max-height:94dvh;}
+#modalJustificativaAtraso .atraso-layout{grid-template-columns:minmax(0,1fr);}
+#modalJustificativaAtraso .atraso-sidebar{border-left:0;border-top:1px solid #e5ebf0;padding:20px 26px;}
+#modalJustificativaAtraso .atraso-sidebar-note{margin-top:0;}
+}
+@media(max-width:560px){
+#modalJustificativaAtraso{padding:8px;}
+#modalJustificativaAtraso .modal-justificativa{width:100%;max-width:100%;max-height:calc(100dvh - 16px);border-radius:13px!important;}
+#modalJustificativaAtraso .atraso-modal-header{min-height:82px;padding:16px 17px;}
+#modalJustificativaAtraso .modal-header h2{font-size:17px;}
+#modalJustificativaAtraso .atraso-form-main{padding:19px 17px 21px;gap:18px;}
+#modalJustificativaAtraso .atraso-sidebar{padding:18px 17px;}
+#modalJustificativaAtraso .atraso-modal-footer{padding:12px 14px;}
+#modalJustificativaAtraso .atraso-cancel-button,#modalJustificativaAtraso .atraso-confirm-button{flex:1;padding:0 10px;font-size:10px;}
+}
+</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -4431,41 +4506,70 @@ button,input,select,textarea{font-family:var(--font-ui);}
 </div>
 
 <div id="modalJustificativaAtraso" class="modal-overlay">
-  <div class="modal modal-justificativa" role="dialog" aria-modal="true" aria-labelledby="tituloJustificativaAtraso">
-    <div class="modal-header">
-      <div><div class="modal-kicker">PERFINORTE · EXPEDIÇÃO</div><h2 id="tituloJustificativaAtraso">Entrega concluída fora do prazo</h2></div>
-      <button class="modal-close" type="button" onclick="fecharModalJustificativaAtraso_()" aria-label="Fechar">&times;</button>
+  <div class="modal modal-justificativa" role="dialog" aria-modal="true" aria-labelledby="tituloJustificativaAtraso" aria-describedby="descricaoJustificativaAtraso">
+    <header class="modal-header atraso-modal-header">
+      <div class="atraso-heading-copy">
+        <div class="modal-kicker">PERFINORTE · EXPEDIÇÃO</div>
+        <h2 id="tituloJustificativaAtraso">Registrar justificativa do atraso</h2>
+        <p id="descricaoJustificativaAtraso">Informe a causa da conclusão após a previsão original da entrega.</p>
+      </div>
+      <button class="modal-close atraso-modal-close" type="button" onclick="fecharModalJustificativaAtraso_()" aria-label="Fechar">&times;</button>
+    </header>
+    <div class="modal-body atraso-layout">
+      <main class="atraso-form-main">
+        <div class="atraso-section-heading"><span class="atraso-section-index">01</span><div><strong>Classificação do atraso</strong><p>Selecione a causa que melhor representa a ocorrência.</p></div></div>
+        <div class="atraso-field">
+          <label for="motivoAtrasoSelect">Motivo do atraso <span class="atraso-required">Obrigatório</span></label>
+          <div class="atraso-select-shell">
+            <select id="motivoAtrasoSelect" onchange="atualizarExemploMotivoAtraso_()">
+              <option value="" selected disabled>Selecione uma categoria de motivo</option>
+              <optgroup label="Produção e suprimentos">
+                <option value="Atraso na produção">Atraso na produção</option>
+                <option value="Falta de matéria-prima ou estoque">Falta de matéria-prima ou estoque</option>
+                <option value="Atraso de fornecedor">Atraso de fornecedor</option>
+                <option value="Reprogramação da produção">Reprogramação da produção</option>
+              </optgroup>
+              <optgroup label="Logística e cliente">
+                <option value="Problema de transporte/logística">Problema de transporte/logística</option>
+                <option value="Indisponibilidade do cliente">Indisponibilidade do cliente</option>
+                <option value="Alteração solicitada pelo cliente">Alteração solicitada pelo cliente</option>
+              </optgroup>
+              <optgroup label="Processos e planejamento">
+                <option value="Informações pendentes do pedido">Informações pendentes do pedido</option>
+                <option value="Problema operacional">Problema operacional</option>
+                <option value="Erro no planejamento do prazo">Erro no planejamento do prazo</option>
+              </optgroup>
+              <optgroup label="Fatores externos"><option value="Condições externas">Condições externas</option></optgroup>
+              <optgroup label="Outras situações"><option value="Outros">Outros</option></optgroup>
+            </select>
+            <span class="atraso-select-chevron" aria-hidden="true">⌄</span>
+          </div>
+          <div id="exemploMotivoAtraso" class="atraso-exemplo" role="status" aria-live="polite">A orientação do motivo selecionado aparecerá aqui.</div>
+        </div>
+        <div class="atraso-field atraso-observation-field">
+          <label for="observacaoAtrasoInput">Observação adicional <span class="atraso-optional">Obrigatória somente para “Outros”</span></label>
+          <textarea id="observacaoAtrasoInput" class="atraso-observacao" rows="4" placeholder="Descreva o que aconteceu, incluindo informações relevantes para o registro..."></textarea>
+          <div class="atraso-field-hint">Use este campo para complementar a justificativa ou detalhar uma situação não contemplada na lista.</div>
+        </div>
+        <div id="erroJustificativaAtraso" class="atraso-erro" role="alert" aria-live="assertive" style="display:none;"></div>
+      </main>
+      <aside class="atraso-sidebar">
+        <div class="atraso-sidebar-heading">
+          <span class="atraso-status-pill"><span></span> Concluída fora do prazo</span>
+          <h3>Resumo da entrega</h3>
+          <p>Confira os dados que serão associados à justificativa.</p>
+        </div>
+        <div id="detalheEntregaAtrasada" class="atraso-detalhe"></div>
+        <div class="atraso-sidebar-note"><span class="atraso-note-icon">i</span><p>O motivo registrado será utilizado nos indicadores de atrasos e no histórico da entrega.</p></div>
+      </aside>
     </div>
-    <div class="modal-body">
-      <p class="atraso-intro">Esta entrega foi concluída após a data prevista original. Para manter nossos indicadores atualizados, informe o motivo do atraso.</p>
-      <div id="detalheEntregaAtrasada" class="atraso-detalhe"></div>
-      <label for="motivoAtrasoSelect">Motivo do atraso</label>
-      <select id="motivoAtrasoSelect" onchange="atualizarExemploMotivoAtraso_()">
-        <option value="">Selecione um motivo</option>
-        <option value="Atraso na produção">Atraso na produção | Pedido não ficou pronto dentro do prazo.</option>
-        <option value="Falta de matéria-prima ou estoque">Falta de matéria-prima ou estoque | Material indisponível para produção.</option>
-        <option value="Atraso de fornecedor">Atraso de fornecedor | Material recebido fora do prazo.</option>
-        <option value="Reprogramação da produção">Reprogramação da produção | Alteração de prioridades ou capacidade produtiva.</option>
-        <option value="Problema de transporte/logística">Problema de transporte/logística | Indisponibilidade de veículo, rota ou atraso no carregamento.</option>
-        <option value="Indisponibilidade do cliente">Indisponibilidade do cliente | Cliente não estava disponível para receber.</option>
-        <option value="Alteração solicitada pelo cliente">Alteração solicitada pelo cliente | Cliente solicitou mudança na data de entrega.</option>
-        <option value="Informações pendentes do pedido">Informações pendentes do pedido | Especificações, dados ou documentação incompletos.</option>
-        <option value="Problema operacional">Problema operacional | Erro, retrabalho ou falha no processo.</option>
-        <option value="Condições externas">Condições externas | Clima, interdição ou imprevistos externos.</option>
-        <option value="Erro no planejamento do prazo">Erro no planejamento do prazo | Prazo estimado inadequadamente.</option>
-        <option value="Outros">Outros | Situação não contemplada nas opções anteriores.</option>
-      </select>
-      <div id="exemploMotivoAtraso" class="atraso-exemplo">Selecione uma opção para ver a orientação.</div>
-      <label for="observacaoAtrasoInput">Observação adicional <span>(obrigatória para “Outros”)</span></label>
-      <textarea id="observacaoAtrasoInput" rows="3" placeholder="Descreva o que aconteceu..." style="width:100%;resize:vertical;background:var(--panel-2);border:1px solid var(--line);color:var(--paper);padding:10px;border-radius:5px;font:inherit;"></textarea>
-      <div id="erroJustificativaAtraso" class="atraso-erro" style="display:none;"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-secondary" type="button" onclick="fecharModalJustificativaAtraso_()">Cancelar</button>
-      <button class="btn-primary" id="btnSalvarJustificativaAtraso" type="button" onclick="salvarConclusaoAtrasada_()">Confirmar conclusão</button>
-    </div>
+    <footer class="modal-footer atraso-modal-footer">
+      <button class="btn-secondary atraso-cancel-button" type="button" onclick="fecharModalJustificativaAtraso_()">Cancelar</button>
+      <button class="btn-primary atraso-confirm-button" id="btnSalvarJustificativaAtraso" type="button" onclick="salvarConclusaoAtrasada_()">Confirmar conclusão <span aria-hidden="true">→</span></button>
+    </footer>
   </div>
 </div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -9321,9 +9425,14 @@ function abrirModalJustificativaAtraso_(entrega,statusAnterior,previsaoOriginal)
   if(!entrega)return;
   entregaAguardandoConclusao_={linha:entrega.linha,cliente:entrega.cliente,codigo:entrega.codigo,statusAnterior:statusAnterior||'',previsaoOriginal:previsaoOriginal||entrega.previsaoOriginal||''};
   const detalhe=document.getElementById('detalheEntregaAtrasada');
-  detalhe.innerHTML='<b>'+escapeAttr_(entrega.cliente||'Cliente')+'</b>'+(entrega.codigo?' · Código '+escapeAttr_(entrega.codigo):'')+
-    '<br>Previsão original: <b>'+formatarDataBR_(entregaAguardandoConclusao_.previsaoOriginal)+'</b>'+
-    '<br>Data/hora da conclusão: <b>'+new Date().toLocaleString('pt-BR')+'</b>';
+  const previsaoFormatada=escapeAttr_(formatarDataBR_(entregaAguardandoConclusao_.previsaoOriginal));
+  const codigoFormatado=escapeAttr_(String(entrega.codigo||'Não informado'));
+  const conclusaoFormatada=escapeAttr_(new Date().toLocaleString('pt-BR'));
+  detalhe.innerHTML='<div class="atraso-detalhe-cliente">'+escapeAttr_(entrega.cliente||'Cliente')+'</div>'+
+    '<div class="atraso-detalhe-codigo"><span>Código da entrega</span><strong>'+codigoFormatado+'</strong></div>'+
+    '<div class="atraso-detalhe-separator"></div>'+
+    '<div class="atraso-detalhe-row"><span>Previsão original</span><strong>'+previsaoFormatada+'</strong></div>'+
+    '<div class="atraso-detalhe-row"><span>Data e hora da conclusão</span><strong>'+conclusaoFormatada+'</strong></div>';
   document.getElementById('motivoAtrasoSelect').value='';
   document.getElementById('observacaoAtrasoInput').value='';
   document.getElementById('erroJustificativaAtraso').style.display='none';
