@@ -9255,16 +9255,17 @@ async function carregarConfigMotivoAtraso_(){
 }
 async function alternarExigenciaMotivoAtraso_(toggle){
   if(!toggle)return;
-  const desejado=toggle.checked;
+  const anterior=exigirMotivoAtrasoAtivo_;
+  const desejado=toggle.checked===true;
   toggle.disabled=true;
   try{
     const res=await chamarAPI_POST_({acao:'salvarConfigMotivoAtraso',ativo:desejado});
-    if(!res||!res.ok)throw new Error((res&&res.erro)||'Não foi possível salvar a configuração.');
+    if(!res||res.ok!==true)throw new Error((res&&(res.erro||res.error))||'O servidor não confirmou a gravação da configuração.');
     exigirMotivoAtrasoAtivo_=res.ativo===true;
     mostrarToast(exigirMotivoAtrasoAtivo_?'Exigência de motivos de atraso ativada.':'Exigência de motivos de atraso desativada.');
   }catch(err){
-    exigirMotivoAtrasoAtivo_=!desejado;
-    mostrarToast('Erro ao alterar configuração: '+err,true);
+    exigirMotivoAtrasoAtivo_=anterior;
+    mostrarToast('Erro ao alterar configuração: '+String(err&&err.message?err.message:err),true);
   }finally{
     toggle.disabled=false;
     atualizarToggleMotivoAtrasoUI_();
