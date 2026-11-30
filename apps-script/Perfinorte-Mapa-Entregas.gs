@@ -2113,6 +2113,7 @@ function incluirViagemNoModulo_(e){return listarDadosViagens_();}
 
 const CONFIG_MODULOS_FROTA_KEY_ = "PERFINORTE_MODULOS_FROTA_GLOBAL_V1";
 const CONFIG_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_KEY_ = "PERFINORTE_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_V1";
+const CONFIG_MOTIVO_ATRASO_USUARIO_KEY_ = "PERFINORTE_MOTIVO_ATRASO_POR_USUARIO_V1";
 
 function normalizarAmbienteMapa_(ambiente) {
   return String(ambiente || "PRODUCAO").trim().toUpperCase() === "TESTE" ? "TESTE" : "PRODUCAO";
@@ -2185,18 +2186,13 @@ function moduloFrotaAtivo_(nome,ambiente) {
   const k=normalizarAmbienteMapa_(ambiente)==="TESTE"?"teste":"producao", c=obterConfigModulosFrota_().config;
   return !!(c[nome]&&c[nome][k]===true);
 }
-function papelPodeAlterarMotivoAtraso_(papel,ambiente) {
-  const role=normalizarPapelMapa_(papel), env=normalizarAmbienteMapa_(ambiente);
-  if(role==="ADMIN")return true;
-  if(role!=="OPERACIONAL"||env!=="PRODUCAO")return false;
-  return obterConfigModulosFrota_().config.motivosAtraso.operacionalPodeAlterar===true;
-}
 
 function doGet(e) {
   const p = (e && e.parameter) ? e.parameter : {};
 
   if (!validarWorkerMapa_(p.secret)) return jsonOutput_({ok:false,erro:"Acesso não autorizado"});
   const papel=normalizarPapelMapa_(p._authRole), ambiente=normalizarAmbienteMapa_(p._ambiente);
+  if(ambiente==="TESTE"&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"O ambiente de teste é exclusivo do perfil ADMIN."});
   switch (p.formato) {
     case "dados":
       return doGetDados_(e);
@@ -2254,6 +2250,7 @@ function doPost(e) {
 
     if (!validarWorkerMapa_(body._workerSecret)) return jsonOutput_({ok:false,erro:"Acesso não autorizado"});
     const papel=normalizarPapelMapa_(body._authRole), ambiente=normalizarAmbienteMapa_(body._ambiente), acao=String(body.acao||"");
+    if(ambiente==="TESTE"&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"O ambiente de teste é exclusivo do perfil ADMIN."});
     const somenteAdmin=["salvarConfigModulosFrota","salvarVeiculo","alterarSituacaoVeiculo"];
     if(somenteAdmin.indexOf(acao)>=0&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"Ação permitida somente ao perfil ADMIN."});
     if(acao==="criarViagem"&&["ADMIN","FATURAMENTO"].indexOf(papel)<0)return jsonOutput_({ok:false,erro:"Somente ADMIN ou FATURAMENTO pode criar viagens."});
@@ -2263,16 +2260,14 @@ function doPost(e) {
 
     switch (acao) {
       case "obterConfigMotivoAtraso":
-        return jsonOutput_(obterConfigMotivoAtraso_(ambiente));
+        return jsonOutput_(obterConfigMotivoAtraso_(ambiente,body._authUser));
       case "salvarConfigMotivoAtraso":
-        if(!papelPodeAlterarMotivoAtraso_(papel,ambiente))
-          return jsonOutput_({ok:false,erro:"O ADMIN ainda não autorizou o perfil Operacional a gerenciar a exigência de motivos de atraso em Produção."});
-        return jsonOutput_(salvarConfigMotivoAtraso_(body.ativo,ambiente));
+        return jsonOutput_(salvarConfigMotivoAtraso_(body.ativo,ambiente,body._authUser));
       case "salvarConfigModulosFrota":
         return jsonOutput_(salvarConfigModulosFrota_(body.modulos));
       case "concluirEntrega":
         if(ambiente==="TESTE")return jsonOutput_({ok:false,erro:"A conclusão de entregas reais fica bloqueada no ambiente de teste."});
-        return jsonOutput_(concluirEntrega(body.linha, body.motivo, body.observacao));
+        return jsonOutput_(concluirEntrega(body.linha, body.motivo, body.observacao, ambiente, body._authUser));
       case "salvarNovaEntrega":
         return jsonOutput_(salvarNovaEntregaManual(body.dados));
       case "salvarVariasEntregas":
@@ -2282,7 +2277,7 @@ function doPost(e) {
       case "salvarNovoCadastroCliente":
         return jsonOutput_(salvarNovoCadastroCliente(body.codigo, body.fantasia));
       case "atualizarCampo":
-        return jsonOutput_(atualizarCampoEntrega(body.linha, body.campo, body.valor));
+        return jsonOutput_(atualizarCampoEntrega(body.linha, body.campo, body.valor, ambiente, body._authUser));
       case "atualizarCodigo":
         return jsonOutput_(atualizarCodigoEntrega(body.linha, body.novoCodigo));
       case "removerEntrega":
@@ -2856,7 +2851,7 @@ function geocodificarPreview(endereco) {
  * número de linha real na planilha (devolvido em cada entrega pela
  * obterEntregasValidas_).
  */
-function atualizarCampoEntrega(linha, campo, valor) {
+function atualizarCampoEntrega(linha, campo, valor, ambiente, usuario) {
   const linhaNum = parseInt(linha, 10);
   const ss = SpreadsheetApp.getActive();
   const hist = ss.getSheetByName(CFG.HIST);
@@ -3892,23 +3887,49 @@ function entregaEstaAtrasadaPelaPrevisaoOriginal_(hist, linha) {
   };
 }
 
-function obterConfigMotivoAtraso_(ambiente) {
-  const k=normalizarAmbienteMapa_(ambiente)==="TESTE"?"teste":"producao";
-  return {ok:true,ativo:obterConfigModulosFrota_().config.motivosAtraso[k]===true,ambiente:k.toUpperCase()};
+function chaveMotivoAtrasoUsuario_(ambiente,usuario){
+  const env=normalizarAmbienteMapa_(ambiente);
+  const user=String(usuario||"").trim().toLowerCase();
+  return user?env+"::"+user:"";
 }
-function salvarConfigMotivoAtraso_(ativo,ambiente) {
-  const env=normalizarAmbienteMapa_(ambiente), c=obterConfigModulosFrota_().config, k=env==="TESTE"?"teste":"producao";
-  c.motivosAtraso[k]=ativo===true||String(ativo).trim().toLowerCase()==="true";
-  const saved=salvarConfigModulosFrota_(c);
-  if(!saved || saved.ok!==true || !saved.config) {
-    return {ok:false,erro:(saved&&saved.erro)||"Não foi possível persistir a configuração dos motivos de atraso.",ambiente:env};
+function obterConfigMotivoAtraso_(ambiente,usuario) {
+  const env=normalizarAmbienteMapa_(ambiente), k=env==="TESTE"?"teste":"producao";
+  const chave=chaveMotivoAtrasoUsuario_(env,usuario);
+  const props=PropertiesService.getScriptProperties();
+  const salvo=props.getProperty(CONFIG_MOTIVO_ATRASO_USUARIO_KEY_);
+  if(chave&&salvo){
+    try{
+      const preferencias=JSON.parse(salvo)||{};
+      if(Object.prototype.hasOwnProperty.call(preferencias,chave)){
+        return {ok:true,ativo:preferencias[chave]===true,ambiente:env,usuario:String(usuario),personalizado:true};
+      }
+    }catch(err){Logger.log("Preferências individuais de atraso inválidas: "+err);}
   }
-  const confirmacao=obterConfigModulosFrota_().config.motivosAtraso[k]===c.motivosAtraso[k];
-  if(!confirmacao) return {ok:false,erro:"A configuração foi enviada, mas não foi confirmada na leitura seguinte.",ambiente:env};
-  return {ok:true,ativo:c.motivosAtraso[k],ambiente:env,config:saved.config};
+  const padrao=obterConfigModulosFrota_().config.motivosAtraso[k]===true;
+  return {ok:true,ativo:padrao,ambiente:env,usuario:String(usuario||""),personalizado:false};
+}
+function salvarConfigMotivoAtraso_(ativo,ambiente,usuario) {
+  const env=normalizarAmbienteMapa_(ambiente), chave=chaveMotivoAtrasoUsuario_(env,usuario);
+  if(!chave)return {ok:false,erro:"Não foi possível identificar o usuário autenticado."};
+  const desejado=ativo===true||String(ativo).trim().toLowerCase()==="true";
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try{
+    const props=PropertiesService.getScriptProperties();
+    let preferencias={};
+    const salvo=props.getProperty(CONFIG_MOTIVO_ATRASO_USUARIO_KEY_);
+    if(salvo){try{preferencias=JSON.parse(salvo)||{};}catch(_){preferencias={};}}
+    preferencias[chave]=desejado;
+    props.setProperty(CONFIG_MOTIVO_ATRASO_USUARIO_KEY_,JSON.stringify(preferencias));
+    const confirmacao=JSON.parse(props.getProperty(CONFIG_MOTIVO_ATRASO_USUARIO_KEY_)||"{}");
+    if(confirmacao[chave]!==desejado)return {ok:false,erro:"Sua preferência não foi confirmada no armazenamento do servidor.",ambiente:env};
+    return {ok:true,ativo:desejado,ambiente:env,usuario:String(usuario),personalizado:true};
+  }finally{
+    lock.releaseLock();
+  }
 }
 
-function concluirEntrega(linha, motivo, observacao) {
+function concluirEntrega(linha, motivo, observacao, ambiente, usuario) {
   const linhaNum = parseInt(linha, 10);
   const ss = SpreadsheetApp.getActive();
   const hist = ss.getSheetByName(CFG.HIST);
@@ -3926,7 +3947,7 @@ function concluirEntrega(linha, motivo, observacao) {
     const verificacao = entregaEstaAtrasadaPelaPrevisaoOriginal_(hist, linhaNum);
     const motivoTexto = String(motivo || "").trim();
     const observacaoTexto = String(observacao || "").trim();
-    const exigirMotivo = obterConfigMotivoAtraso_().ativo;
+    const exigirMotivo = obterConfigMotivoAtraso_(ambiente,usuario).ativo;
 
     if (verificacao.atrasada && exigirMotivo) {
       if (MOTIVOS_ATRASO_ENTREGA_.indexOf(motivoTexto) === -1) {
@@ -3990,7 +4011,7 @@ function atualizarCampoEntrega(linha, campo, valor) {
   try {
     if (campo === "status" && String(valor || "").trim().toUpperCase() === "ENTREGUE") {
       const verificacao = entregaEstaAtrasadaPelaPrevisaoOriginal_(hist, linhaNum);
-      const exigirMotivo = obterConfigMotivoAtraso_().ativo;
+      const exigirMotivo = obterConfigMotivoAtraso_(ambiente,usuario).ativo;
       if (verificacao.atrasada && exigirMotivo) {
         return {
           ok: true,
