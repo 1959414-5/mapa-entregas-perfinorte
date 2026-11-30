@@ -3145,7 +3145,8 @@ function montarValidacaoConfirmacoes_(hist,registros,justificativas,ambiente,usu
   });
 
   const porLinha={};
-  const atrasadas=[];
+  const todasAtrasadas=[];
+  const pendencias=[];
   const ultimaLinha=hist.getLastRow();
   for(let i=0;i<registros.length;i++){
     const registro=registros[i];
@@ -3159,16 +3160,16 @@ function montarValidacaoConfirmacoes_(hist,registros,justificativas,ambiente,usu
       let erro="";
       if(MOTIVOS_ATRASO_ENTREGA_.indexOf(justificativa.motivo)<0)erro="Selecione o motivo do atraso.";
       else if(justificativa.motivo==="Outros"&&!justificativa.observacao)erro="Descreva o motivo quando selecionar Outros.";
-      if(erro){
-        atrasadas.push({
-          linha:linha,
-          cliente:hist.getRange(linha,MAPA_CFG.COL_FANTASIA).getValue(),
-          codigo:hist.getRange(linha,CFG.COL_ID_HIST).getValue(),
-          previsaoOriginal:verificacao.previsaoOriginal,
-          motorista:registro[3]||"",
-          erro:erro
-        });
-      }
+      const detalhe={
+        linha:linha,
+        cliente:hist.getRange(linha,MAPA_CFG.COL_FANTASIA).getValue(),
+        codigo:hist.getRange(linha,CFG.COL_ID_HIST).getValue(),
+        previsaoOriginal:verificacao.previsaoOriginal,
+        motorista:registro[3]||"",
+        erro:erro
+      };
+      todasAtrasadas.push(detalhe);
+      if(erro)pendencias.push(detalhe);
     }
     porLinha[String(linha)]={
       atrasada:verificacao.atrasada===true,
@@ -3177,7 +3178,13 @@ function montarValidacaoConfirmacoes_(hist,registros,justificativas,ambiente,usu
       observacao:justificativa.observacao
     };
   }
-  return {exigirMotivo:exigirMotivo,porLinha:porLinha,atrasadas:atrasadas};
+  // Se faltar qualquer justificativa, devolve todas as entregas atrasadas para
+  // que o formulário sempre contenha o lote completo, sem perder os motivos já digitados.
+  return {
+    exigirMotivo:exigirMotivo,
+    porLinha:porLinha,
+    atrasadas:pendencias.length?todasAtrasadas:[]
+  };
 }
 
 function aplicarConfirmacao_(hist, registro, contexto) {
