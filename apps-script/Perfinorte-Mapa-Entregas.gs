@@ -3863,6 +3863,11 @@ function salvarConfigMotivoAtraso_(ativo,ambiente) {
   const env=normalizarAmbienteMapa_(ambiente), c=obterConfigModulosFrota_().config, k=env==="TESTE"?"teste":"producao";
   c.motivosAtraso[k]=ativo===true||String(ativo).trim().toLowerCase()==="true";
   const saved=salvarConfigModulosFrota_(c);
+  if(!saved || saved.ok!==true || !saved.config) {
+    return {ok:false,erro:(saved&&saved.erro)||"Não foi possível persistir a configuração dos motivos de atraso.",ambiente:env};
+  }
+  const confirmacao=obterConfigModulosFrota_().config.motivosAtraso[k]===c.motivosAtraso[k];
+  if(!confirmacao) return {ok:false,erro:"A configuração foi enviada, mas não foi confirmada na leitura seguinte.",ambiente:env};
   return {ok:true,ativo:c.motivosAtraso[k],ambiente:env,config:saved.config};
 }
 
