@@ -559,6 +559,15 @@
   .dashboard-reason-toggle input:checked + .dashboard-reason-switch::after{transform:translateX(13px);}
   .dashboard-reason-toggle input:focus-visible + .dashboard-reason-switch{outline:2px solid #6688b8;outline-offset:3px;}
   .dashboard-reason-toggle input:disabled + .dashboard-reason-switch{opacity:.55;}
+  .dashboard-test-toggle{display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid #e5d7bd;border-radius:9px;background:#fffaf1;cursor:pointer;user-select:none;}
+  .dashboard-test-switch{position:relative;width:30px;height:17px;border-radius:99px;background:#b8c1cd;transition:background .18s;flex:none;}
+  .dashboard-test-switch::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .18s;}
+  .dashboard-test-toggle input{position:absolute;opacity:0;width:1px;height:1px;}
+  .dashboard-test-toggle input:checked + .dashboard-test-switch{background:#d69a45;}
+  .dashboard-test-toggle input:checked + .dashboard-test-switch::after{transform:translateX(13px);}
+  .dashboard-test-toggle input:focus-visible + .dashboard-test-switch{outline:2px solid #d69a45;outline-offset:3px;}
+  .dashboard-test-toggle input:disabled + .dashboard-test-switch{opacity:.55;}
+  @media(max-width:1180px){.dashboard-header-actions{flex-wrap:wrap;justify-content:flex-end;}}
   .dashboard-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:14px 16px;margin-bottom:18px;background:#fff;border:1px solid #e1e6ed;border-radius:12px;}
   .dashboard-filters label{display:flex;flex-direction:column;gap:5px;min-width:120px;font-size:10px;font-weight:700;color:#748094;}
   .dashboard-filters input,.dashboard-filters select{height:36px;min-width:120px;padding:0 9px;border:1px solid #d8dee7;border-radius:7px;background:#fff;color:#243044;font:11px var(--font-ui);}
@@ -3556,6 +3565,11 @@ button,input,select,textarea{font-family:var(--font-ui);}
             <p id="dashboardSubtitulo">Visão estratégica da distribuição, carteira de clientes e eficiência da expedição.</p>
           </div>
           <div class="dashboard-header-actions"><span id="contextoSessao" class="session-context-chip">OPERACIONAL · PRODUÇÃO</span>
+            <label class="dashboard-test-toggle" title="Ativa o modo de teste somente para este usuário neste navegador">
+              <span class="dashboard-reason-copy"><strong>Modo de teste</strong><small id="statusModoTesteUsuario">Desativado</small></span>
+              <input id="toggleModoTesteUsuario" type="checkbox" onchange="alternarModoTesteUsuario_(this)" aria-label="Ativar modo de teste para minha conta">
+              <span class="dashboard-test-switch" aria-hidden="true"></span>
+            </label>
             <span id="dashboardGeradoEm"></span>
             <label class="dashboard-reason-toggle" title="Ativa ou desativa a exigência de justificativa ao concluir uma entrega atrasada">
               <span class="dashboard-reason-copy"><strong>Motivos de atraso</strong><small id="statusMotivoAtraso">Ativado</small></span>
@@ -3718,7 +3732,7 @@ button,input,select,textarea{font-family:var(--font-ui);}
             </div>
             <footer class="fleet-module-manager-footer"><span>Testes e produção usam dados de viagens/veículos separados.</span><span id="estadoConfigModulosFrota">Carregando configuração...</span></footer>
           </section>
-          <div id="ambienteTesteAviso" class="environment-test-banner" hidden><strong>AMBIENTE DE TESTE</strong><span>Viagens, paradas, ocorrências e veículos são gravados em abas separadas. As entregas reais são somente leitura neste ambiente.</span></div>
+          <div id="ambienteTesteAviso" class="environment-test-banner" hidden><strong>AMBIENTE DE TESTE</strong><span>As entregas reais ficam disponíveis somente para consulta. Ações que alteram dados de Produção são bloqueadas neste modo.</span></div>
           <div id="dashFrotaKpis" class="fleet-dashboard-kpis" aria-label="Indicadores da frota">
             <div class="fleet-dashboard-loading">Carregando indicadores da frota...</div>
           </div>
@@ -5011,7 +5025,7 @@ function formatarDataEntradaTabela_(valor){
    GitHub Pages — então TUDO passa por fetch(), nunca google.script.run). ===== */
 async function chamarAPI_GET_(params){
   const comCacheBusting = Object.assign({}, params, { _t: Date.now() });
-  if(usuarioSessao_.role==="ADMIN")comCacheBusting.ambiente=ambienteAtual_;
+  comCacheBusting.ambiente=ambienteAtual_;
   const qs = new URLSearchParams(comCacheBusting).toString();
   const resp = await fetch(API_URL + '?' + qs, {
     cache: 'no-store',
@@ -5022,7 +5036,7 @@ async function chamarAPI_GET_(params){
 }
 async function chamarAPI_POST_(corpo){
   const payload=Object.assign({},corpo||{});
-  if(usuarioSessao_.role==="ADMIN")payload._ambiente=ambienteAtual_;
+  payload._ambiente=ambienteAtual_;
   const resp = await fetch(API_URL, {
     method: 'POST',
     headers: {
@@ -5654,11 +5668,15 @@ let modulosFrotaSalvando_ = false;
 let timerConfigModulosFrota_ = null;
 
 function atualizarContextoSessaoUI_(){
-  const role=String(usuarioSessao_.role||"OPERACIONAL").toUpperCase(),env=role==="ADMIN"?ambienteAtual_:"PRODUCAO";
+  const role=String(usuarioSessao_.role||"OPERACIONAL").toUpperCase(),env=ambienteAtual_;
   const labels={ADMIN:"ADMIN",OPERACIONAL:"OPERACIONAL",FATURAMENTO:"FATURAMENTO"},chip=document.getElementById("contextoSessao");
   if(chip){chip.textContent=(labels[role]||"OPERACIONAL")+" · "+(env==="TESTE"?"TESTE":"PRODUÇÃO");chip.classList.toggle("is-test",env==="TESTE");}
   const aviso=document.getElementById("ambienteTesteAviso");if(aviso)aviso.hidden=env!=="TESTE";
-  const podeGerenciarMotivoAtraso=role==="ADMIN"||(role==="OPERACIONAL"&&modulosFrota_.motivosAtrasoPodeAlterar===true);
+  const modoTeste=document.getElementById("toggleModoTesteUsuario");
+  const statusModoTeste=document.getElementById("statusModoTesteUsuario");
+  if(modoTeste)modoTeste.checked=env==="TESTE";
+  if(statusModoTeste)statusModoTeste.textContent=env==="TESTE"?"Ativado · somente testes":"Desativado";
+  const podeGerenciarMotivoAtraso=role==="ADMIN"||(role==="OPERACIONAL"&&env==="PRODUCAO"&&modulosFrota_.motivosAtrasoPodeAlterar===true);
   const reason=document.querySelector(".dashboard-reason-toggle");if(reason)reason.hidden=!podeGerenciarMotivoAtraso;
   const manager=document.getElementById("fleetModuleManager");if(manager)manager.hidden=role!=="ADMIN";
   const btnNova=document.getElementById("btnCriarViagemSelecaoTabela");if(btnNova)btnNova.hidden=!(role==="ADMIN"||role==="FATURAMENTO");
@@ -5680,14 +5698,50 @@ function aplicarVisibilidadeModulosFrota_(){
   if(app){app.classList.toggle("modulo-viagens-desativado",!modulosFrota_.viagens);app.classList.toggle("modulo-veiculos-desativado",!modulosFrota_.veiculos||fat);}
   atualizarContextoSessaoUI_();
 }
+function chavePreferenciaModoTesteUsuario_(){
+  const usuario=String(usuarioSessao_.user||"").trim().toLowerCase()||"usuario";
+  return "mapa_entregas_modo_teste::"+encodeURIComponent(API_BASE)+"::"+encodeURIComponent(usuario);
+}
+function restaurarModoTesteUsuario_(){
+  try{ambienteAtual_=localStorage.getItem(chavePreferenciaModoTesteUsuario_())==="TESTE"?"TESTE":"PRODUCAO";}
+  catch(_){ambienteAtual_="PRODUCAO";}
+}
+async function definirModoTesteUsuario_(ambiente,notificar){
+  const novo=String(ambiente||"").toUpperCase()==="TESTE"?"TESTE":"PRODUCAO";
+  const anterior=ambienteAtual_;
+  if(novo===anterior){atualizarContextoSessaoUI_();return;}
+  ambienteAtual_=novo;
+  try{localStorage.setItem(chavePreferenciaModoTesteUsuario_(),novo);}
+  catch(err){ambienteAtual_=anterior;atualizarContextoSessaoUI_();throw new Error("Não foi possível salvar sua preferência neste navegador.");}
+  atualizarContextoSessaoUI_();
+  renderizarControlesModulosFrota_();
+  try{
+    await carregarConfigModulosFrota_(false);
+    await carregarConfigMotivoAtraso_();
+    if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
+    if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
+    if(modoAtual==="viagens"&&modulosFrota_.viagens)await carregarViagens_();
+    await carregarEntregas();
+    if(notificar)mostrarToast(novo==="TESTE"?"Modo de teste ativado para sua conta. Entregas reais em somente leitura.":"Modo Produção ativado para sua conta.");
+  }catch(err){
+    ambienteAtual_=anterior;
+    try{localStorage.setItem(chavePreferenciaModoTesteUsuario_(),anterior);}catch(_){}
+    atualizarContextoSessaoUI_();
+    renderizarControlesModulosFrota_();
+    throw err;
+  }
+}
+async function alternarModoTesteUsuario_(toggle){
+  if(!toggle)return;
+  toggle.disabled=true;
+  try{await definirModoTesteUsuario_(toggle.checked?"TESTE":"PRODUCAO",true);}
+  catch(err){toggle.checked=ambienteAtual_==="TESTE";mostrarToast(err&&err.message?err.message:String(err),true);}
+  finally{toggle.disabled=false;atualizarContextoSessaoUI_();}
+}
 async function alterarAmbienteAdmin_(ambiente){
   if(usuarioSessao_.role!=="ADMIN")return;
-  const novo=String(ambiente||"").toUpperCase()==="TESTE"?"TESTE":"PRODUCAO";if(novo===ambienteAtual_)return;
-  ambienteAtual_=novo;atualizarContextoSessaoUI_();await carregarConfigModulosFrota_(false);await carregarConfigMotivoAtraso_();
-  if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
-  if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
-  if(modoAtual==="viagens"&&modulosFrota_.viagens)await carregarViagens_();
-  mostrarToast(novo==="TESTE"?"Ambiente de teste ativado. Dados de produção permanecem protegidos.":"Ambiente de produção ativado.");
+  try{await definirModoTesteUsuario_(ambiente,true);}
+  catch(err){mostrarToast(err&&err.message?err.message:String(err),true);}
 }
 async function carregarConfigModulosFrota_(silencioso){
   if(modulosFrotaSalvando_)return false;
@@ -7755,6 +7809,7 @@ async function validarSessao_(){
     const j = await r.json();
     if(j.valid===true){
       usuarioSessao_={role:j.role||"OPERACIONAL",user:j.user||""};
+      restaurarModoTesteUsuario_();
       atualizarContextoSessaoUI_();
       return true;
     }
@@ -7805,7 +7860,7 @@ async function enviarLogin_(e){
     if (!r.ok || !j.token) throw new Error(j.error || 'Falha no login');
     TOKEN_SESSAO = j.token;
     usuarioSessao_={role:j.role||"OPERACIONAL",user:j.user||document.getElementById('loginUser').value.trim()};
-    ambienteAtual_="PRODUCAO";
+    restaurarModoTesteUsuario_();
     localStorage.setItem('mapa_entregas_token', TOKEN_SESSAO);
     atualizarContextoSessaoUI_();
     document.getElementById('loginScreen').hidden = true;
