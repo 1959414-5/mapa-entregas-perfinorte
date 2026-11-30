@@ -3636,7 +3636,7 @@ button,input,select,textarea{font-family:var(--font-ui);}
                 <div class="fleet-module-modes"><label><input id="toggleModuloViagensTeste" type="checkbox" onchange="alternarModuloFrota_('viagens','teste',this)"> Teste <small>ADMIN</small></label><label><input id="toggleModuloViagensProducao" type="checkbox" onchange="alternarModuloFrota_('viagens','producao',this)"> Produção <small>todos os perfis permitidos</small></label></div>
               </article>
               <article class="fleet-module-option" id="opcaoModuloMotivosAtraso">
-                <div class="fleet-module-option-copy"><span class="fleet-module-option-icon">!</span><span><strong>Justificativas de atraso</strong><small>Exigir motivo ao concluir entrega atrasada</small></span></div>
+                <div class="fleet-module-option-copy"><span class="fleet-module-option-icon">!</span><span><strong>Justificativas de atraso</strong><small>Permitir ao perfil Operacional ativar ou desativar a exigência em Produção</small></span></div>
                 <div class="fleet-module-modes"><label><input id="toggleMotivosAtrasoTeste" type="checkbox" onchange="alternarModuloFrota_('motivosAtraso','teste',this)"> Teste <small>ADMIN</small></label><label><input id="toggleMotivosAtrasoProducao" type="checkbox" onchange="alternarModuloFrota_('motivosAtraso','producao',this)"> Produção <small>todos os perfis permitidos</small></label></div>
               </article>
             </div>
@@ -5543,7 +5543,7 @@ let configModulosFrota_ = {
   viagens: { teste: false, producao: false },
   motivosAtraso: { teste: false, producao: false }
 };
-let modulosFrota_ = { veiculos: false, viagens: false };
+let modulosFrota_ = { veiculos: false, viagens: false, motivosAtraso: false };
 let modulosFrotaCarregados_ = false;
 let modulosFrotaSalvando_ = false;
 let timerConfigModulosFrota_ = null;
@@ -5553,7 +5553,8 @@ function atualizarContextoSessaoUI_(){
   const labels={ADMIN:"ADMIN",OPERACIONAL:"OPERACIONAL",FATURAMENTO:"FATURAMENTO"},chip=document.getElementById("contextoSessao");
   if(chip){chip.textContent=(labels[role]||"OPERACIONAL")+" · "+(env==="TESTE"?"TESTE":"PRODUÇÃO");chip.classList.toggle("is-test",env==="TESTE");}
   const aviso=document.getElementById("ambienteTesteAviso");if(aviso)aviso.hidden=env!=="TESTE";
-  const reason=document.querySelector(".dashboard-reason-toggle");if(reason)reason.hidden=role!=="ADMIN";
+  const podeGerenciarMotivoAtraso=role==="ADMIN"||(role==="OPERACIONAL"&&modulosFrota_.motivosAtraso===true);
+  const reason=document.querySelector(".dashboard-reason-toggle");if(reason)reason.hidden=!podeGerenciarMotivoAtraso;
   const manager=document.getElementById("fleetModuleManager");if(manager)manager.hidden=role!=="ADMIN";
   const btnNova=document.getElementById("btnCriarViagemSelecaoTabela");if(btnNova)btnNova.hidden=!(role==="ADMIN"||role==="FATURAMENTO");
   const btnVeiculo=document.getElementById("btnNovoVeiculo");if(btnVeiculo)btnVeiculo.hidden=role!=="ADMIN";
@@ -5587,13 +5588,13 @@ async function carregarConfigModulosFrota_(silencioso){
     const res=await chamarAPI_GET_({formato:"configModulosFrota"});
     if(!res||res.ok!==true||!res.modulos)throw new Error((res&&(res.erro||res.error))||"Resposta de configuração inválida.");
     if(usuarioSessao_.role==="ADMIN"&&res.config)configModulosFrota_=res.config;
-    modulosFrota_={veiculos:res.modulos.veiculos===true,viagens:res.modulos.viagens===true};modulosFrotaCarregados_=true;
+    modulosFrota_={veiculos:res.modulos.veiculos===true,viagens:res.modulos.viagens===true,motivosAtraso:res.modulos.motivosAtraso===true};modulosFrotaCarregados_=true;
     renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();
     if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
     if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
     return true;
   }catch(err){
-    if(!modulosFrotaCarregados_){modulosFrota_={veiculos:false,viagens:false};renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();}
+    if(!modulosFrotaCarregados_){modulosFrota_={veiculos:false,viagens:false,motivosAtraso:false};renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();}
     if(!silencioso)mostrarToast("Não foi possível ler a configuração dos módulos: "+String(err&&err.message?err.message:err),true);
     return false;
   }
@@ -9255,6 +9256,12 @@ async function carregarConfigMotivoAtraso_(){
 }
 async function alternarExigenciaMotivoAtraso_(toggle){
   if(!toggle)return;
+  const role=String(usuarioSessao_.role||"").toUpperCase();
+  if(role!=="ADMIN"&&!(role==="OPERACIONAL"&&modulosFrota_.motivosAtraso===true)){
+    atualizarToggleMotivoAtrasoUI_();
+    mostrarToast("Seu perfil não está autorizado pelo ADMIN a alterar essa configuração.",true);
+    return;
+  }
   const anterior=exigirMotivoAtrasoAtivo_;
   const desejado=toggle.checked===true;
   toggle.disabled=true;
