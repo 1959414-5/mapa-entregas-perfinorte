@@ -559,14 +559,6 @@
   .dashboard-reason-toggle input:checked + .dashboard-reason-switch::after{transform:translateX(13px);}
   .dashboard-reason-toggle input:focus-visible + .dashboard-reason-switch{outline:2px solid #6688b8;outline-offset:3px;}
   .dashboard-reason-toggle input:disabled + .dashboard-reason-switch{opacity:.55;}
-  .dashboard-test-toggle{display:inline-flex;align-items:center;gap:9px;padding:6px 10px;border:1px solid #e5d7bd;border-radius:9px;background:#fffaf1;cursor:pointer;user-select:none;}
-  .dashboard-test-switch{position:relative;width:30px;height:17px;border-radius:99px;background:#b8c1cd;transition:background .18s;flex:none;}
-  .dashboard-test-switch::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .18s;}
-  .dashboard-test-toggle input{position:absolute;opacity:0;width:1px;height:1px;}
-  .dashboard-test-toggle input:checked + .dashboard-test-switch{background:#d69a45;}
-  .dashboard-test-toggle input:checked + .dashboard-test-switch::after{transform:translateX(13px);}
-  .dashboard-test-toggle input:focus-visible + .dashboard-test-switch{outline:2px solid #d69a45;outline-offset:3px;}
-  .dashboard-test-toggle input:disabled + .dashboard-test-switch{opacity:.55;}
   @media(max-width:1180px){.dashboard-header-actions{flex-wrap:wrap;justify-content:flex-end;}}
   .dashboard-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:14px 16px;margin-bottom:18px;background:#fff;border:1px solid #e1e6ed;border-radius:12px;}
   .dashboard-filters label{display:flex;flex-direction:column;gap:5px;min-width:120px;font-size:10px;font-weight:700;color:#748094;}
@@ -3565,11 +3557,6 @@ button,input,select,textarea{font-family:var(--font-ui);}
             <p id="dashboardSubtitulo">Visão estratégica da distribuição, carteira de clientes e eficiência da expedição.</p>
           </div>
           <div class="dashboard-header-actions"><span id="contextoSessao" class="session-context-chip">OPERACIONAL · PRODUÇÃO</span>
-            <label class="dashboard-test-toggle" title="Ativa o modo de teste somente para este usuário neste navegador">
-              <span class="dashboard-reason-copy"><strong>Modo de teste</strong><small id="statusModoTesteUsuario">Desativado</small></span>
-              <input id="toggleModoTesteUsuario" type="checkbox" onchange="alternarModoTesteUsuario_(this)" aria-label="Ativar modo de teste para minha conta">
-              <span class="dashboard-test-switch" aria-hidden="true"></span>
-            </label>
             <span id="dashboardGeradoEm"></span>
             <label class="dashboard-reason-toggle" title="Ativa ou desativa a exigência de justificativa ao concluir uma entrega atrasada">
               <span class="dashboard-reason-copy"><strong>Motivos de atraso</strong><small id="statusMotivoAtraso">Ativado</small></span>
@@ -3727,7 +3714,6 @@ button,input,select,textarea{font-family:var(--font-ui);}
               <article class="fleet-module-option" id="opcaoModuloMotivosAtraso">
                 <div class="fleet-module-option-copy"><span class="fleet-module-option-icon">!</span><span><strong>Justificativas de atraso</strong><small>Controla onde a exigência pode ser aplicada</small></span></div>
                 <div class="fleet-module-modes"><label><input id="toggleMotivosAtrasoTeste" type="checkbox" onchange="alternarModuloFrota_('motivosAtraso','teste',this)"> Teste <small>ADMIN</small></label><label><input id="toggleMotivosAtrasoProducao" type="checkbox" onchange="alternarModuloFrota_('motivosAtraso','producao',this)"> Produção <small>habilita a regra</small></label></div>
-                <div class="fleet-module-modes"><label><input id="togglePermitirOperacionalMotivoAtraso" type="checkbox" onchange="alternarPermissaoMotivoAtrasoOperacional_(this)"> Permitir ao Operacional gerenciar esta exigência <small>PERMISSÃO INDEPENDENTE</small></label></div>
               </article>
             </div>
             <footer class="fleet-module-manager-footer"><span>Testes e produção usam dados de viagens/veículos separados.</span><span id="estadoConfigModulosFrota">Carregando configuração...</span></footer>
@@ -5025,7 +5011,7 @@ function formatarDataEntradaTabela_(valor){
    GitHub Pages — então TUDO passa por fetch(), nunca google.script.run). ===== */
 async function chamarAPI_GET_(params){
   const comCacheBusting = Object.assign({}, params, { _t: Date.now() });
-  comCacheBusting.ambiente=ambienteAtual_;
+  if(usuarioSessao_.role==="ADMIN")comCacheBusting.ambiente=ambienteAtual_;
   const qs = new URLSearchParams(comCacheBusting).toString();
   const resp = await fetch(API_URL + '?' + qs, {
     cache: 'no-store',
@@ -5036,7 +5022,7 @@ async function chamarAPI_GET_(params){
 }
 async function chamarAPI_POST_(corpo){
   const payload=Object.assign({},corpo||{});
-  payload._ambiente=ambienteAtual_;
+  if(usuarioSessao_.role==="ADMIN")payload._ambiente=ambienteAtual_;
   const resp = await fetch(API_URL, {
     method: 'POST',
     headers: {
@@ -5668,16 +5654,10 @@ let modulosFrotaSalvando_ = false;
 let timerConfigModulosFrota_ = null;
 
 function atualizarContextoSessaoUI_(){
-  const role=String(usuarioSessao_.role||"OPERACIONAL").toUpperCase(),env=ambienteAtual_;
+  const role=String(usuarioSessao_.role||"OPERACIONAL").toUpperCase(),env=role==="ADMIN"?ambienteAtual_:"PRODUCAO";
   const labels={ADMIN:"ADMIN",OPERACIONAL:"OPERACIONAL",FATURAMENTO:"FATURAMENTO"},chip=document.getElementById("contextoSessao");
   if(chip){chip.textContent=(labels[role]||"OPERACIONAL")+" · "+(env==="TESTE"?"TESTE":"PRODUÇÃO");chip.classList.toggle("is-test",env==="TESTE");}
   const aviso=document.getElementById("ambienteTesteAviso");if(aviso)aviso.hidden=env!=="TESTE";
-  const modoTeste=document.getElementById("toggleModoTesteUsuario");
-  const statusModoTeste=document.getElementById("statusModoTesteUsuario");
-  if(modoTeste)modoTeste.checked=env==="TESTE";
-  if(statusModoTeste)statusModoTeste.textContent=env==="TESTE"?"Ativado · somente testes":"Desativado";
-  const podeGerenciarMotivoAtraso=role==="ADMIN"||(role==="OPERACIONAL"&&env==="PRODUCAO"&&modulosFrota_.motivosAtrasoPodeAlterar===true);
-  const reason=document.querySelector(".dashboard-reason-toggle");if(reason)reason.hidden=!podeGerenciarMotivoAtraso;
   const manager=document.getElementById("fleetModuleManager");if(manager)manager.hidden=role!=="ADMIN";
   const btnNova=document.getElementById("btnCriarViagemSelecaoTabela");if(btnNova)btnNova.hidden=!(role==="ADMIN"||role==="FATURAMENTO");
   const btnVeiculo=document.getElementById("btnNovoVeiculo");if(btnVeiculo)btnVeiculo.hidden=role!=="ADMIN";
@@ -5686,8 +5666,6 @@ function renderizarControlesModulosFrota_(){
   const defs=[{key:"veiculos",teste:"toggleModuloVeiculosTeste",producao:"toggleModuloVeiculosProducao"},{key:"viagens",teste:"toggleModuloViagensTeste",producao:"toggleModuloViagensProducao"},{key:"motivosAtraso",teste:"toggleMotivosAtrasoTeste",producao:"toggleMotivosAtrasoProducao"}];
   const admin=usuarioSessao_.role==="ADMIN";
   defs.forEach(d=>[["teste",d.teste],["producao",d.producao]].forEach(([mode,id])=>{const toggle=document.getElementById(id);if(toggle){toggle.checked=configModulosFrota_[d.key][mode]===true;toggle.disabled=modulosFrotaSalvando_||!admin;}}));
-  const permissao=document.getElementById("togglePermitirOperacionalMotivoAtraso");
-  if(permissao){permissao.checked=configModulosFrota_.motivosAtraso.operacionalPodeAlterar===true;permissao.disabled=modulosFrotaSalvando_||!admin;}
   const picker=document.getElementById("selectAmbienteMapa");if(picker){picker.value=ambienteAtual_;picker.disabled=modulosFrotaSalvando_||!admin;}
   const manager=document.getElementById("fleetModuleManager");if(manager)manager.hidden=!admin;
   const rodape=document.getElementById("estadoConfigModulosFrota");if(rodape)rodape.textContent=modulosFrotaSalvando_?"Salvando configuração...":(modulosFrotaCarregados_?"Configuração sincronizada":"Carregando configuração...");
@@ -5698,50 +5676,18 @@ function aplicarVisibilidadeModulosFrota_(){
   if(app){app.classList.toggle("modulo-viagens-desativado",!modulosFrota_.viagens);app.classList.toggle("modulo-veiculos-desativado",!modulosFrota_.veiculos||fat);}
   atualizarContextoSessaoUI_();
 }
-function chavePreferenciaModoTesteUsuario_(){
-  const usuario=String(usuarioSessao_.user||"").trim().toLowerCase()||"usuario";
-  return "mapa_entregas_modo_teste::"+encodeURIComponent(API_BASE)+"::"+encodeURIComponent(usuario);
-}
-function restaurarModoTesteUsuario_(){
-  try{ambienteAtual_=localStorage.getItem(chavePreferenciaModoTesteUsuario_())==="TESTE"?"TESTE":"PRODUCAO";}
-  catch(_){ambienteAtual_="PRODUCAO";}
-}
-async function definirModoTesteUsuario_(ambiente,notificar){
-  const novo=String(ambiente||"").toUpperCase()==="TESTE"?"TESTE":"PRODUCAO";
-  const anterior=ambienteAtual_;
-  if(novo===anterior){atualizarContextoSessaoUI_();return;}
-  ambienteAtual_=novo;
-  try{localStorage.setItem(chavePreferenciaModoTesteUsuario_(),novo);}
-  catch(err){ambienteAtual_=anterior;atualizarContextoSessaoUI_();throw new Error("Não foi possível salvar sua preferência neste navegador.");}
-  atualizarContextoSessaoUI_();
-  renderizarControlesModulosFrota_();
-  try{
-    await carregarConfigModulosFrota_(false);
-    await carregarConfigMotivoAtraso_();
-    if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
-    if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
-    if(modoAtual==="viagens"&&modulosFrota_.viagens)await carregarViagens_();
-    await carregarEntregas();
-    if(notificar)mostrarToast(novo==="TESTE"?"Modo de teste ativado para sua conta. Entregas reais em somente leitura.":"Modo Produção ativado para sua conta.");
-  }catch(err){
-    ambienteAtual_=anterior;
-    try{localStorage.setItem(chavePreferenciaModoTesteUsuario_(),anterior);}catch(_){}
-    atualizarContextoSessaoUI_();
-    renderizarControlesModulosFrota_();
-    throw err;
-  }
-}
-async function alternarModoTesteUsuario_(toggle){
-  if(!toggle)return;
-  toggle.disabled=true;
-  try{await definirModoTesteUsuario_(toggle.checked?"TESTE":"PRODUCAO",true);}
-  catch(err){toggle.checked=ambienteAtual_==="TESTE";mostrarToast(err&&err.message?err.message:String(err),true);}
-  finally{toggle.disabled=false;atualizarContextoSessaoUI_();}
-}
 async function alterarAmbienteAdmin_(ambiente){
   if(usuarioSessao_.role!=="ADMIN")return;
-  try{await definirModoTesteUsuario_(ambiente,true);}
-  catch(err){mostrarToast(err&&err.message?err.message:String(err),true);}
+  const novo=String(ambiente||"").toUpperCase()==="TESTE"?"TESTE":"PRODUCAO";
+  if(novo===ambienteAtual_)return;
+  ambienteAtual_=novo;
+  atualizarContextoSessaoUI_();
+  await carregarConfigModulosFrota_(false);
+  await carregarConfigMotivoAtraso_();
+  if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
+  if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
+  if(modoAtual==="viagens"&&modulosFrota_.viagens)await carregarViagens_();
+  mostrarToast(novo==="TESTE"?"Ambiente de teste ativado. Dados de produção permanecem protegidos.":"Ambiente de produção ativado.");
 }
 async function carregarConfigModulosFrota_(silencioso){
   if(modulosFrotaSalvando_)return false;
@@ -5749,15 +5695,14 @@ async function carregarConfigModulosFrota_(silencioso){
     const res=await chamarAPI_GET_({formato:"configModulosFrota"});
     if(!res||res.ok!==true||!res.modulos)throw new Error((res&&(res.erro||res.error))||"Resposta de configuração inválida.");
     if(usuarioSessao_.role==="ADMIN"&&res.config)configModulosFrota_=res.config;
-    modulosFrota_={veiculos:res.modulos.veiculos===true,viagens:res.modulos.viagens===true,motivosAtraso:res.modulos.motivosAtraso===true,motivosAtrasoPodeAlterar:!!(res.permissoes&&res.permissoes.operacionalPodeAlterarMotivoAtraso===true)};
-    if(usuarioSessao_.role==="ADMIN"&&res.config&&res.config.motivosAtraso)configModulosFrota_.motivosAtraso.operacionalPodeAlterar=res.config.motivosAtraso.operacionalPodeAlterar===true;
+    modulosFrota_={veiculos:res.modulos.veiculos===true,viagens:res.modulos.viagens===true,motivosAtraso:res.modulos.motivosAtraso===true};
     modulosFrotaCarregados_=true;
     renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();
     if(modoAtual==="veiculos"&&!modulosFrota_.veiculos)mostrarView("dashboard");
     if(modoAtual==="viagens"&&!modulosFrota_.viagens)mostrarView("dashboard");
     return true;
   }catch(err){
-    if(!modulosFrotaCarregados_){modulosFrota_={veiculos:false,viagens:false,motivosAtraso:false,motivosAtrasoPodeAlterar:false};renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();}
+    if(!modulosFrotaCarregados_){modulosFrota_={veiculos:false,viagens:false,motivosAtraso:false};renderizarControlesModulosFrota_();aplicarVisibilidadeModulosFrota_();}
     if(!silencioso)mostrarToast("Não foi possível ler a configuração dos módulos: "+String(err&&err.message?err.message:err),true);
     return false;
   }
@@ -7809,7 +7754,7 @@ async function validarSessao_(){
     const j = await r.json();
     if(j.valid===true){
       usuarioSessao_={role:j.role||"OPERACIONAL",user:j.user||""};
-      restaurarModoTesteUsuario_();
+      if(usuarioSessao_.role!=="ADMIN")ambienteAtual_="PRODUCAO";
       atualizarContextoSessaoUI_();
       return true;
     }
@@ -7860,7 +7805,7 @@ async function enviarLogin_(e){
     if (!r.ok || !j.token) throw new Error(j.error || 'Falha no login');
     TOKEN_SESSAO = j.token;
     usuarioSessao_={role:j.role||"OPERACIONAL",user:j.user||document.getElementById('loginUser').value.trim()};
-    restaurarModoTesteUsuario_();
+    ambienteAtual_="PRODUCAO";
     localStorage.setItem('mapa_entregas_token', TOKEN_SESSAO);
     atualizarContextoSessaoUI_();
     document.getElementById('loginScreen').hidden = true;
@@ -9409,67 +9354,29 @@ function atualizarToggleMotivoAtrasoUI_(){
 }
 async function carregarConfigMotivoAtraso_(){
   atualizarToggleMotivoAtrasoUI_();
-  if(!API_URL)return;
+  if(!API_URL||!TOKEN_SESSAO||!usuarioSessao_.user)return;
   try{
     const res=await chamarAPI_POST_({acao:'obterConfigMotivoAtraso'});
-    if(res&&res.ok)exigirMotivoAtrasoAtivo_=res.ativo!==false;
+    if(res&&res.ok)exigirMotivoAtrasoAtivo_=res.ativo===true;
   }catch(err){
-    console.warn('Não foi possível carregar a configuração de motivos de atraso:',err);
+    console.warn('Não foi possível carregar sua preferência de motivos de atraso:',err);
   }
   atualizarToggleMotivoAtrasoUI_();
 }
-async function alternarPermissaoMotivoAtrasoOperacional_(toggle){
-  if(!toggle||usuarioSessao_.role!=="ADMIN")return;
-  const anterior=configModulosFrota_.motivosAtraso.operacionalPodeAlterar===true;
-  const desejado=toggle.checked===true;
-  const nova=JSON.parse(JSON.stringify(configModulosFrota_));
-  nova.motivosAtraso.operacionalPodeAlterar=desejado;
-  toggle.disabled=true;
-  try{
-    const res=await chamarAPI_POST_({acao:"salvarConfigModulosFrota",modulos:nova});
-    if(!res||res.ok!==true||!res.config)throw new Error((res&&(res.erro||res.error))||"Não foi possível salvar a permissão.");
-    if(!res.config.motivosAtraso||res.config.motivosAtraso.operacionalPodeAlterar!==desejado){
-      throw new Error("O Apps Script não confirmou a nova permissão. Verifique se a implantação de Produção recebeu o código mais recente.");
-    }
-    const leitura=await chamarAPI_GET_({formato:"configModulosFrota"});
-    const valorPersistido=!!(leitura&&leitura.config&&leitura.config.motivosAtraso&&leitura.config.motivosAtraso.operacionalPodeAlterar===true);
-    if(!leitura||leitura.ok!==true||valorPersistido!==desejado){
-      throw new Error("A permissão foi enviada, mas não permaneceu salva na leitura seguinte. A implantação de Apps Script usada por Produção pode estar desatualizada.");
-    }
-    configModulosFrota_=leitura.config;
-    modulosFrota_.motivosAtrasoPodeAlterar=valorPersistido;
-    await carregarConfigModulosFrota_(true);
-    if(modulosFrota_.motivosAtrasoPodeAlterar!==desejado)throw new Error("A leitura final não confirmou a permissão salva.");
-    mostrarToast(desejado?"Permissão concedida ao perfil Operacional.":"Permissão do perfil Operacional revogada.");
-  }catch(err){
-    configModulosFrota_.motivosAtraso.operacionalPodeAlterar=anterior;
-    toggle.checked=anterior;
-    mostrarToast("Não foi possível salvar a permissão: "+String(err&&err.message?err.message:err),true);
-  }finally{
-    renderizarControlesModulosFrota_();
-    atualizarContextoSessaoUI_();
-  }
-}
-
 async function alternarExigenciaMotivoAtraso_(toggle){
-  if(!toggle)return;
-  const role=String(usuarioSessao_.role||"").toUpperCase();
-  if(role!=="ADMIN"&&!(role==="OPERACIONAL"&&modulosFrota_.motivosAtrasoPodeAlterar===true)){
-    atualizarToggleMotivoAtrasoUI_();
-    mostrarToast("Seu perfil não está autorizado pelo ADMIN a alterar essa configuração.",true);
-    return;
-  }
+  if(!toggle||!TOKEN_SESSAO||!usuarioSessao_.user)return;
   const anterior=exigirMotivoAtrasoAtivo_;
   const desejado=toggle.checked===true;
   toggle.disabled=true;
   try{
     const res=await chamarAPI_POST_({acao:'salvarConfigMotivoAtraso',ativo:desejado});
-    if(!res||res.ok!==true)throw new Error((res&&(res.erro||res.error))||'O servidor não confirmou a gravação da configuração.');
+    if(!res||res.ok!==true)throw new Error((res&&(res.erro||res.error))||'Não foi possível salvar sua preferência.');
     exigirMotivoAtrasoAtivo_=res.ativo===true;
-    mostrarToast(exigirMotivoAtrasoAtivo_?'Exigência de motivos de atraso ativada.':'Exigência de motivos de atraso desativada.');
+    if(exigirMotivoAtrasoAtivo_!==desejado)throw new Error('O servidor não confirmou sua preferência.');
+    mostrarToast(exigirMotivoAtrasoAtivo_?'Motivos de atraso ativados para seu usuário.':'Motivos de atraso desativados para seu usuário.');
   }catch(err){
     exigirMotivoAtrasoAtivo_=anterior;
-    mostrarToast('Erro ao alterar configuração: '+String(err&&err.message?err.message:err),true);
+    mostrarToast('Erro ao alterar sua preferência: '+String(err&&err.message?err.message:err),true);
   }finally{
     toggle.disabled=false;
     atualizarToggleMotivoAtrasoUI_();
