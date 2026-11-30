@@ -2112,6 +2112,7 @@ function incluirViagemNoModulo_(e){return listarDadosViagens_();}
 
 
 const CONFIG_MODULOS_FROTA_KEY_ = "PERFINORTE_MODULOS_FROTA_GLOBAL_V1";
+const CONFIG_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_KEY_ = "PERFINORTE_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_V1";
 
 function normalizarAmbienteMapa_(ambiente) {
   return String(ambiente || "PRODUCAO").trim().toUpperCase() === "TESTE" ? "TESTE" : "PRODUCAO";
@@ -2124,9 +2125,16 @@ function configModulosPadraoMapa_() {
   return {veiculos:{teste:false,producao:false},viagens:{teste:false,producao:false},motivosAtraso:{teste:false,producao:false,operacionalPodeAlterar:false}};
 }
 function obterConfigModulosFrota_() {
-  const props=PropertiesService.getScriptProperties(), salvo=props.getProperty(CONFIG_MODULOS_FROTA_KEY_), legadoMotivo=props.getProperty(CONFIG_EXIGIR_MOTIVO_ATRASO_);
+  const props=PropertiesService.getScriptProperties(),
+    salvo=props.getProperty(CONFIG_MODULOS_FROTA_KEY_),
+    legadoMotivo=props.getProperty(CONFIG_EXIGIR_MOTIVO_ATRASO_),
+    permissaoOperacional=props.getProperty(CONFIG_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_KEY_);
   const padrao=configModulosPadraoMapa_();
-  if(!salvo){padrao.motivosAtraso.producao=legadoMotivo==="true";return {ok:true,config:padrao,padrao:true};}
+  if(!salvo){
+    padrao.motivosAtraso.producao=legadoMotivo==="true";
+    if(permissaoOperacional!==null)padrao.motivosAtraso.operacionalPodeAlterar=permissaoOperacional==="true";
+    return {ok:true,config:padrao,padrao:true};
+  }
   try{
     const valor=JSON.parse(salvo)||{}, config=configModulosPadraoMapa_();
     ["veiculos","viagens","motivosAtraso"].forEach(function(nome){
@@ -2139,8 +2147,13 @@ function obterConfigModulosFrota_() {
       else if(typeof atual==="boolean")config[nome].producao=atual;
     });
     if(!valor.motivosAtraso||typeof valor.motivosAtraso!=="object")config.motivosAtraso.producao=legadoMotivo==="true";
+    if(permissaoOperacional!==null)config.motivosAtraso.operacionalPodeAlterar=permissaoOperacional==="true";
     return {ok:true,config:config,padrao:false};
-  }catch(err){padrao.motivosAtraso.producao=legadoMotivo==="true";return {ok:true,config:padrao,padrao:true};}
+  }catch(err){
+    padrao.motivosAtraso.producao=legadoMotivo==="true";
+    if(permissaoOperacional!==null)padrao.motivosAtraso.operacionalPodeAlterar=permissaoOperacional==="true";
+    return {ok:true,config:padrao,padrao:true};
+  }
 }
 function salvarConfigModulosFrota_(modulos) {
   if(!modulos||typeof modulos!=="object")return {ok:false,erro:"Configuração dos módulos não recebida."};
@@ -2159,8 +2172,14 @@ function salvarConfigModulosFrota_(modulos) {
       if(nome==="motivosAtraso")nova[nome].operacionalPodeAlterar=atual[nome].operacionalPodeAlterar===true;
     }
   });
-  PropertiesService.getScriptProperties().setProperty(CONFIG_MODULOS_FROTA_KEY_,JSON.stringify(nova));
-  return {ok:true,config:nova};
+  const props=PropertiesService.getScriptProperties();
+  props.setProperty(CONFIG_MODULOS_FROTA_KEY_,JSON.stringify(nova));
+  props.setProperty(CONFIG_PERMISSAO_MOTIVO_ATRASO_OPERACIONAL_KEY_,nova.motivosAtraso.operacionalPodeAlterar===true?"true":"false");
+  const confirmacao=obterConfigModulosFrota_().config;
+  if(confirmacao.motivosAtraso.operacionalPodeAlterar!==nova.motivosAtraso.operacionalPodeAlterar){
+    return {ok:false,erro:"A permissão do perfil Operacional não foi confirmada na leitura do Apps Script."};
+  }
+  return {ok:true,config:confirmacao};
 }
 function moduloFrotaAtivo_(nome,ambiente) {
   const k=normalizarAmbienteMapa_(ambiente)==="TESTE"?"teste":"producao", c=obterConfigModulosFrota_().config;
