@@ -2307,9 +2307,9 @@ function doPost(e) {
       case "marcarEmAndamento":
         return jsonOutput_(marcarEmAndamentoPeloMotorista(body.linha, body.motorista));
       case "confirmarEntrega":
-        return jsonOutput_(confirmarEntrega(body.linha));
+        return jsonOutput_(confirmarEntrega(body.linha,body.justificativa,ambiente,body._authUser));
       case "confirmarTodas":
-        return jsonOutput_(confirmarTodasEntregas());
+        return jsonOutput_(confirmarTodasEntregas(body.justificativas,ambiente,body._authUser));
       case "atualizarLocalizacao":
         return jsonOutput_(atualizarLocalizacaoMotorista(body.motorista, body.lat, body.lng));
       default:
@@ -3132,9 +3132,57 @@ function listarConfirmacoesPendentes() {
  * (fica a critério da Viviane decidir o que fazer) — só registra um aviso
  * nas OBSERVAÇÕES com quem marcou e quando.
  */
-function aplicarConfirmacao_(hist, registro) {
-  const linhaNum = registro[0];
-  const status = registro[2];
+function montarValidacaoConfirmacoes_(hist,registros,justificativas,ambiente,usuario){
+  const exigirMotivo=obterConfigMotivoAtraso_(ambiente,usuario).ativo===true;
+  const justificativasPorLinha={};
+  (Array.isArray(justificativas)?justificativas:[]).forEach(function(item){
+    if(!item)return;
+    const linha=String(parseInt(item.linha,10)||"");
+    if(linha)justificativasPorLinha[linha]={
+      motivo:String(item.motivo||"").trim(),
+      observacao:String(item.observacao||"").trim()
+    };
+  });
+
+  const porLinha={};
+  const atrasadas=[];
+  const ultimaLinha=hist.getLastRow();
+  for(let i=0;i<registros.length;i++){
+    const registro=registros[i];
+    if(String(registro[2]||"").trim().toUpperCase()!=="ENTREGUE")continue;
+    const linha=parseInt(registro[0],10);
+    if(!linha||linha<2||linha>ultimaLinha)continue;
+
+    const verificacao=entregaEstaAtrasadaPelaPrevisaoOriginal_(hist,linha);
+    const justificativa=justificativasPorLinha[String(linha)]||{motivo:"",observacao:""};
+    if(verificacao.atrasada&&exigirMotivo){
+      let erro="";
+      if(MOTIVOS_ATRASO_ENTREGA_.indexOf(justificativa.motivo)<0)erro="Selecione o motivo do atraso.";
+      else if(justificativa.motivo==="Outros"&&!justificativa.observacao)erro="Descreva o motivo quando selecionar Outros.";
+      if(erro){
+        atrasadas.push({
+          linha:linha,
+          cliente:hist.getRange(linha,MAPA_CFG.COL_FANTASIA).getValue(),
+          codigo:hist.getRange(linha,CFG.COL_ID_HIST).getValue(),
+          previsaoOriginal:verificacao.previsaoOriginal,
+          motorista:registro[3]||"",
+          erro:erro
+        });
+      }
+    }
+    porLinha[String(linha)]={
+      atrasada:verificacao.atrasada===true,
+      exigirMotivo:exigirMotivo,
+      motivo:justificativa.motivo,
+      observacao:justificativa.observacao
+    };
+  }
+  return {exigirMotivo:exigirMotivo,porLinha:porLinha,atrasadas:atrasadas};
+}
+
+function aplicarConfirmacao_(hist, registro, contexto) {
+  const linhaNum = parseInt(registro[0],10);
+  const status = String(registro[2]||"").trim().toUpperCase();
   const motorista = registro[3];
   const dataHora = registro[4];
 
@@ -3142,9 +3190,22 @@ function aplicarConfirmacao_(hist, registro) {
   if (linhaNum < 2 || linhaNum > ultimaLinha) return;
 
   if (status === "ENTREGUE") {
+    const detalhe=contexto&&contexto.porLinha?contexto.porLinha[String(linhaNum)]:null;
+    if(detalhe&&detalhe.atrasada&&detalhe.exigirMotivo&&MOTIVOS_ATRASO_ENTREGA_.indexOf(detalhe.motivo)<0){
+      throw new Error("A confirmação da linha "+linhaNum+" não possui justificativa válida.");
+    }
+    if(detalhe&&detalhe.atrasada&&detalhe.exigirMotivo&&detalhe.motivo==="Outros"&&!String(detalhe.observacao||"").trim()){
+      throw new Error("A confirmação da linha "+linhaNum+" exige observação para o motivo Outros.");
+    }
     hist.getRange(linhaNum, MAPA_CFG.COL_STATUS).setValue("ENTREGUE");
     registrarConclusaoManual_(hist, linhaNum);
-    SpreadsheetApp.flush(); // garante que a escrita vai pra planilha antes de seguir
+    hist.getRange(linhaNum,AUDITORIA_ENTREGAS_CFG_.COL_MOTIVO).setValue(
+      detalhe&&detalhe.atrasada&&detalhe.exigirMotivo?detalhe.motivo:""
+    );
+    hist.getRange(linhaNum,AUDITORIA_ENTREGAS_CFG_.COL_OBSERVACAO).setValue(
+      detalhe&&detalhe.atrasada&&detalhe.exigirMotivo?detalhe.observacao:""
+    );
+    SpreadsheetApp.flush();
   } else {
     const dataTexto = (dataHora instanceof Date)
       ? Utilities.formatDate(dataHora, Session.getScriptTimeZone(), "dd/MM HH:mm")
@@ -3160,42 +3221,61 @@ function aplicarConfirmacao_(hist, registro) {
 /**
  * A Viviane confirma UMA marcação específica.
  */
-function confirmarEntrega(linha) {
-  const linhaNum = parseInt(linha, 10);
-  const ss = SpreadsheetApp.getActive();
-  const hist = ss.getSheetByName(CFG.HIST);
-  if (!hist) return { ok: false, erro: "Aba HISTORICO_ENTREGAS não encontrada." };
+function confirmarEntrega(linha,justificativa,ambiente,usuario) {
+  const linhaNum=parseInt(linha,10);
+  const ss=SpreadsheetApp.getActive();
+  const hist=ss.getSheetByName(CFG.HIST);
+  if(!hist)return {ok:false,erro:"Aba HISTORICO_ENTREGAS não encontrada."};
 
-  const sheet = getOrCreateConfirmacoesSheet_();
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return { ok: false, erro: "Nada pendente." };
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try{
+    const sheet=getOrCreateConfirmacoesSheet_();
+    const lastRow=sheet.getLastRow();
+    if(lastRow<2)return {ok:false,erro:"Nada pendente."};
+    const dados=sheet.getRange(2,1,lastRow-1,5).getValues();
+    const idx=dados.findIndex(function(r){return String(r[0])===String(linhaNum);});
+    if(idx<0)return {ok:false,erro:"Confirmação não encontrada (pode já ter sido tratada)."};
 
-  const dados = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
-  const idx = dados.findIndex(function (r) { return String(r[0]) === String(linhaNum); });
-  if (idx === -1) return { ok: false, erro: "Confirmação não encontrada (pode já ter sido tratada)." };
-
-  aplicarConfirmacao_(hist, dados[idx]);
-  sheet.deleteRow(idx + 2);
-  return { ok: true, linha: linhaNum, statusAplicado: dados[idx][2] };
+    const contexto=montarValidacaoConfirmacoes_(hist,[dados[idx]],justificativa?[Object.assign({linha:linhaNum},justificativa)]:[],ambiente,usuario);
+    if(contexto.atrasadas.length){
+      return {ok:false,requerJustificativas:true,atrasadas:contexto.atrasadas,total:1};
+    }
+    aplicarConfirmacao_(hist,dados[idx],contexto);
+    sheet.deleteRow(idx+2);
+    return {ok:true,linha:linhaNum,statusAplicado:dados[idx][2]};
+  }finally{
+    lock.releaseLock();
+  }
 }
 
 /**
  * A Viviane confirma TODAS as marcações pendentes de uma vez.
  */
-function confirmarTodasEntregas() {
-  const ss = SpreadsheetApp.getActive();
-  const hist = ss.getSheetByName(CFG.HIST);
-  if (!hist) return { ok: false, erro: "Aba HISTORICO_ENTREGAS não encontrada." };
+function confirmarTodasEntregas(justificativas,ambiente,usuario) {
+  const ss=SpreadsheetApp.getActive();
+  const hist=ss.getSheetByName(CFG.HIST);
+  if(!hist)return {ok:false,erro:"Aba HISTORICO_ENTREGAS não encontrada."};
 
-  const sheet = getOrCreateConfirmacoesSheet_();
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return { ok: true, total: 0 };
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try{
+    const sheet=getOrCreateConfirmacoesSheet_();
+    const lastRow=sheet.getLastRow();
+    if(lastRow<2)return {ok:true,total:0};
 
-  const dados = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
-  dados.forEach(function (registro) { aplicarConfirmacao_(hist, registro); });
-  sheet.deleteRows(2, lastRow - 1);
-
-  return { ok: true, total: dados.length };
+    const dados=sheet.getRange(2,1,lastRow-1,5).getValues();
+    const contexto=montarValidacaoConfirmacoes_(hist,dados,justificativas,ambiente,usuario);
+    // Valida o lote inteiro antes de alterar qualquer status ou remover qualquer pendência.
+    if(contexto.atrasadas.length){
+      return {ok:false,requerJustificativas:true,atrasadas:contexto.atrasadas,total:dados.length};
+    }
+    dados.forEach(function(registro){aplicarConfirmacao_(hist,registro,contexto);});
+    sheet.deleteRows(2,lastRow-1);
+    return {ok:true,total:dados.length};
+  }finally{
+    lock.releaseLock();
+  }
 }
 
 /**
