@@ -3558,9 +3558,9 @@ button,input,select,textarea{font-family:var(--font-ui);}
           </div>
           <div class="dashboard-header-actions"><span id="contextoSessao" class="session-context-chip">OPERACIONAL · PRODUÇÃO</span>
             <span id="dashboardGeradoEm"></span>
-            <label class="dashboard-reason-toggle" title="Ativa ou desativa a exigência de justificativa ao concluir uma entrega atrasada">
+            <label class="dashboard-reason-toggle" title="Preferência individual: exige justificativa para suas conclusões de entregas atrasadas, sem depender do ADMIN">
               <span class="dashboard-reason-copy"><strong>Motivos de atraso</strong><small id="statusMotivoAtraso">Ativado</small></span>
-              <input id="toggleMotivoAtraso" type="checkbox" onchange="alternarExigenciaMotivoAtraso_(this)" aria-label="Exigir justificativa para entregas atrasadas">
+              <input id="toggleMotivoAtraso" type="checkbox" onchange="alternarExigenciaMotivoAtraso_(this)" aria-label="Ativar ou desativar motivos de atraso para meu usuário">
               <span class="dashboard-reason-switch" aria-hidden="true"></span>
             </label>
             <button type="button" class="dashboard-export" onclick="exportarDashboardPDF_()">Exportar PDF</button>
