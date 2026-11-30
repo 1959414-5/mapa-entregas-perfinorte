@@ -2121,7 +2121,7 @@ function normalizarPapelMapa_(papel) {
   return ["ADMIN", "OPERACIONAL", "FATURAMENTO"].indexOf(p) >= 0 ? p : "OPERACIONAL";
 }
 function configModulosPadraoMapa_() {
-  return {veiculos:{teste:false,producao:false},viagens:{teste:false,producao:false},motivosAtraso:{teste:false,producao:false}};
+  return {veiculos:{teste:false,producao:false},viagens:{teste:false,producao:false},motivosAtraso:{teste:false,producao:false,operacionalPodeAlterar:false}};
 }
 function obterConfigModulosFrota_() {
   const props=PropertiesService.getScriptProperties(), salvo=props.getProperty(CONFIG_MODULOS_FROTA_KEY_), legadoMotivo=props.getProperty(CONFIG_EXIGIR_MOTIVO_ATRASO_);
@@ -2131,7 +2131,11 @@ function obterConfigModulosFrota_() {
     const valor=JSON.parse(salvo)||{}, config=configModulosPadraoMapa_();
     ["veiculos","viagens","motivosAtraso"].forEach(function(nome){
       const atual=valor[nome];
-      if(atual&&typeof atual==="object"){config[nome].teste=atual.teste===true;config[nome].producao=atual.producao===true;}
+      if(atual&&typeof atual==="object"){
+        config[nome].teste=atual.teste===true;
+        config[nome].producao=atual.producao===true;
+        if(nome==="motivosAtraso")config[nome].operacionalPodeAlterar=atual.operacionalPodeAlterar===true;
+      }
       else if(typeof atual==="boolean")config[nome].producao=atual;
     });
     if(!valor.motivosAtraso||typeof valor.motivosAtraso!=="object")config.motivosAtraso.producao=legadoMotivo==="true";
@@ -2143,9 +2147,17 @@ function salvarConfigModulosFrota_(modulos) {
   const atual=obterConfigModulosFrota_().config, nova=configModulosPadraoMapa_();
   ["veiculos","viagens","motivosAtraso"].forEach(function(nome){
     const recebido=modulos[nome];
-    if(recebido&&typeof recebido==="object"){nova[nome].teste=recebido.teste===true;nova[nome].producao=recebido.producao===true;}
+    if(recebido&&typeof recebido==="object"){
+      nova[nome].teste=recebido.teste===true;
+      nova[nome].producao=recebido.producao===true;
+      if(nome==="motivosAtraso")nova[nome].operacionalPodeAlterar=typeof recebido.operacionalPodeAlterar==="boolean"?recebido.operacionalPodeAlterar:atual[nome].operacionalPodeAlterar===true;
+    }
     else if(typeof recebido==="boolean")nova[nome]={teste:atual[nome].teste,producao:recebido};
-    else nova[nome]={teste:atual[nome].teste,producao:atual[nome].producao};
+    else {
+      nova[nome].teste=atual[nome].teste;
+      nova[nome].producao=atual[nome].producao;
+      if(nome==="motivosAtraso")nova[nome].operacionalPodeAlterar=atual[nome].operacionalPodeAlterar===true;
+    }
   });
   PropertiesService.getScriptProperties().setProperty(CONFIG_MODULOS_FROTA_KEY_,JSON.stringify(nova));
   return {ok:true,config:nova};
@@ -2153,6 +2165,12 @@ function salvarConfigModulosFrota_(modulos) {
 function moduloFrotaAtivo_(nome,ambiente) {
   const k=normalizarAmbienteMapa_(ambiente)==="TESTE"?"teste":"producao", c=obterConfigModulosFrota_().config;
   return !!(c[nome]&&c[nome][k]===true);
+}
+function papelPodeAlterarMotivoAtraso_(papel,ambiente) {
+  const role=normalizarPapelMapa_(papel), env=normalizarAmbienteMapa_(ambiente);
+  if(role==="ADMIN")return true;
+  if(role!=="OPERACIONAL"||env!=="PRODUCAO")return false;
+  return obterConfigModulosFrota_().config.motivosAtraso.operacionalPodeAlterar===true;
 }
 
 function doGet(e) {
@@ -2166,7 +2184,7 @@ function doGet(e) {
       return doGetDados_(e);
     case "configModulosFrota": {
       const conf=obterConfigModulosFrota_(), k=ambiente==="TESTE"?"teste":"producao";
-      return jsonOutput_({ok:true,config:papel==="ADMIN"?conf.config:null,modulos:{veiculos:conf.config.veiculos[k]===true,viagens:conf.config.viagens[k]===true,motivosAtraso:conf.config.motivosAtraso[k]===true},ambiente:ambiente,papel:papel,padrao:conf.padrao});
+      return jsonOutput_({ok:true,config:papel==="ADMIN"?conf.config:null,modulos:{veiculos:conf.config.veiculos[k]===true,viagens:conf.config.viagens[k]===true,motivosAtraso:conf.config.motivosAtraso[k]===true},permissoes:{operacionalPodeAlterarMotivoAtraso:conf.config.motivosAtraso.operacionalPodeAlterar===true},ambiente:ambiente,papel:papel,padrao:conf.padrao});
     }
     case "veiculos":
       if(!moduloFrotaAtivo_("veiculos",ambiente))return jsonOutput_({ok:false,erro:"O módulo Veículos está desativado neste ambiente."});
@@ -2230,8 +2248,8 @@ function doPost(e) {
       case "obterConfigMotivoAtraso":
         return jsonOutput_(obterConfigMotivoAtraso_(ambiente));
       case "salvarConfigMotivoAtraso":
-        if(papel!=="ADMIN"&&(ambiente!=="PRODUCAO"||!moduloFrotaAtivo_("motivosAtraso",ambiente)))
-          return jsonOutput_({ok:false,erro:"O ADMIN ainda não liberou a alteração de justificativas de atraso para o perfil Operacional em Produção."});
+        if(!papelPodeAlterarMotivoAtraso_(papel,ambiente))
+          return jsonOutput_({ok:false,erro:"O ADMIN ainda não autorizou o perfil Operacional a gerenciar a exigência de motivos de atraso em Produção."});
         return jsonOutput_(salvarConfigMotivoAtraso_(body.ativo,ambiente));
       case "salvarConfigModulosFrota":
         return jsonOutput_(salvarConfigModulosFrota_(body.modulos));
