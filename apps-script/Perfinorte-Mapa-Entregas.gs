@@ -2219,7 +2219,7 @@ function doPost(e) {
     if (!validarWorkerMapa_(body._workerSecret)) return jsonOutput_({ok:false,erro:"Acesso não autorizado"});
     const papel=normalizarPapelMapa_(body._authRole), ambiente=normalizarAmbienteMapa_(body._ambiente), acao=String(body.acao||"");
     if(ambiente==="TESTE"&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"O ambiente de teste é exclusivo do perfil ADMIN."});
-    const somenteAdmin=["salvarConfigMotivoAtraso","salvarConfigModulosFrota","salvarVeiculo","alterarSituacaoVeiculo"];
+    const somenteAdmin=["salvarConfigModulosFrota","salvarVeiculo","alterarSituacaoVeiculo"];
     if(somenteAdmin.indexOf(acao)>=0&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"Ação permitida somente ao perfil ADMIN."});
     if(acao==="criarViagem"&&["ADMIN","FATURAMENTO"].indexOf(papel)<0)return jsonOutput_({ok:false,erro:"Somente ADMIN ou FATURAMENTO pode criar viagens."});
     if(["atualizarParadaViagem","atualizarStatusViagem","registrarOcorrenciaViagem"].indexOf(acao)>=0&&["ADMIN","OPERACIONAL"].indexOf(papel)<0)return jsonOutput_({ok:false,erro:"Ação permitida somente a ADMIN ou OPERACIONAL."});
@@ -2230,6 +2230,8 @@ function doPost(e) {
       case "obterConfigMotivoAtraso":
         return jsonOutput_(obterConfigMotivoAtraso_(ambiente));
       case "salvarConfigMotivoAtraso":
+        if(papel!=="ADMIN"&&(ambiente!=="PRODUCAO"||!moduloFrotaAtivo_("motivosAtraso",ambiente)))
+          return jsonOutput_({ok:false,erro:"O ADMIN ainda não liberou a alteração de justificativas de atraso para o perfil Operacional em Produção."});
         return jsonOutput_(salvarConfigMotivoAtraso_(body.ativo,ambiente));
       case "salvarConfigModulosFrota":
         return jsonOutput_(salvarConfigModulosFrota_(body.modulos));
