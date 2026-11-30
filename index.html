@@ -9262,16 +9262,26 @@ async function carregarConfigMotivoAtraso_(){
 async function alternarPermissaoMotivoAtrasoOperacional_(toggle){
   if(!toggle||usuarioSessao_.role!=="ADMIN")return;
   const anterior=configModulosFrota_.motivosAtraso.operacionalPodeAlterar===true;
+  const desejado=toggle.checked===true;
   const nova=JSON.parse(JSON.stringify(configModulosFrota_));
-  nova.motivosAtraso.operacionalPodeAlterar=toggle.checked===true;
+  nova.motivosAtraso.operacionalPodeAlterar=desejado;
   toggle.disabled=true;
   try{
     const res=await chamarAPI_POST_({acao:"salvarConfigModulosFrota",modulos:nova});
     if(!res||res.ok!==true||!res.config)throw new Error((res&&(res.erro||res.error))||"Não foi possível salvar a permissão.");
-    configModulosFrota_=res.config;
-    modulosFrota_.motivosAtrasoPodeAlterar=configModulosFrota_.motivosAtraso.operacionalPodeAlterar===true;
+    if(!res.config.motivosAtraso||res.config.motivosAtraso.operacionalPodeAlterar!==desejado){
+      throw new Error("O Apps Script não confirmou a nova permissão. Verifique se a implantação de Produção recebeu o código mais recente.");
+    }
+    const leitura=await chamarAPI_GET_({formato:"configModulosFrota"});
+    const valorPersistido=!!(leitura&&leitura.config&&leitura.config.motivosAtraso&&leitura.config.motivosAtraso.operacionalPodeAlterar===true);
+    if(!leitura||leitura.ok!==true||valorPersistido!==desejado){
+      throw new Error("A permissão foi enviada, mas não permaneceu salva na leitura seguinte. A implantação de Apps Script usada por Produção pode estar desatualizada.");
+    }
+    configModulosFrota_=leitura.config;
+    modulosFrota_.motivosAtrasoPodeAlterar=valorPersistido;
     await carregarConfigModulosFrota_(true);
-    mostrarToast(modulosFrota_.motivosAtrasoPodeAlterar?"Permissão concedida ao perfil Operacional.":"Permissão do perfil Operacional revogada.");
+    if(modulosFrota_.motivosAtrasoPodeAlterar!==desejado)throw new Error("A leitura final não confirmou a permissão salva.");
+    mostrarToast(desejado?"Permissão concedida ao perfil Operacional.":"Permissão do perfil Operacional revogada.");
   }catch(err){
     configModulosFrota_.motivosAtraso.operacionalPodeAlterar=anterior;
     toggle.checked=anterior;
