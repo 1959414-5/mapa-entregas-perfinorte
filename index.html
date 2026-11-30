@@ -3371,6 +3371,58 @@ button,input,select,textarea{font-family:var(--font-ui);}
 #modalJustificativaAtraso .atraso-cancel-button,#modalJustificativaAtraso .atraso-confirm-button{flex:1;padding:0 10px;font-size:10px;}
 }
 </style>
+<style>
+/* Proteção de confirmações em lote de entregas atrasadas */
+#modalJustificativasLoteAtraso{padding:20px;background:rgba(17,31,48,.46);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+#modalJustificativasLoteAtraso .modal-justificativas-lote{width:min(940px,96vw);max-width:96vw;max-height:min(92dvh,850px);display:flex;flex-direction:column;overflow:hidden;background:#fff!important;color:#203449!important;border:1px solid #dce5ed!important;border-radius:17px!important;box-shadow:0 28px 90px rgba(15,31,49,.25)!important;}
+#modalJustificativasLoteAtraso .lote-atraso-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 26px 18px;border-bottom:1px solid #e8edf2;background:#fff;}
+#modalJustificativasLoteAtraso .lote-atraso-header .modal-kicker{margin-bottom:6px;color:#668096;font:800 9px var(--font-mono);letter-spacing:.13em;}
+#modalJustificativasLoteAtraso .lote-atraso-header h2{margin:0;color:#1d3148;font-size:20px;font-weight:850;letter-spacing:-.025em;}
+#modalJustificativasLoteAtraso .lote-atraso-header p{margin:5px 0 0;color:#718397;font-size:11px;line-height:1.45;}
+#modalJustificativasLoteAtraso .lote-atraso-close{width:34px;height:34px;flex:0 0 34px;border:1px solid #e1e8ef;border-radius:9px;background:#f7f9fb;color:#64788b;font-size:21px;cursor:pointer;}
+#modalJustificativasLoteAtraso .lote-atraso-summary{display:flex;align-items:center;gap:11px;margin:16px 22px 0;padding:12px 14px;border:1px solid #f0d8bd;border-radius:10px;background:#fff9f2;}
+#modalJustificativasLoteAtraso .lote-atraso-summary-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:#f8e8d6;color:#a96830;font-weight:900;}
+#modalJustificativasLoteAtraso .lote-atraso-summary strong{display:block;color:#79502e;font-size:11px;font-weight:850;}
+#modalJustificativasLoteAtraso .lote-atraso-summary small{display:block;margin-top:3px;color:#92765b;font-size:9px;line-height:1.4;}
+#modalJustificativasLoteAtraso .lote-atraso-body{min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px 22px 18px;overflow:auto;}
+#modalJustificativasLoteAtraso .lote-atraso-list{display:flex;flex-direction:column;gap:11px;}
+#modalJustificativasLoteAtraso .lote-atraso-card{padding:15px 16px;border:1px solid #dfe7ee;border-radius:11px;background:#fff;box-shadow:0 2px 7px rgba(30,55,80,.025);}
+#modalJustificativasLoteAtraso .lote-atraso-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
+#modalJustificativasLoteAtraso .lote-atraso-card-client{min-width:0;color:#263d54;font-size:12px;font-weight:850;line-height:1.4;overflow-wrap:anywhere;}
+#modalJustificativasLoteAtraso .lote-atraso-card-meta{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:4px;color:#8492a1;font-size:9px;}
+#modalJustificativasLoteAtraso .lote-atraso-card-count{flex:none;padding:4px 7px;border:1px solid #e5ebf0;border-radius:6px;background:#f7f9fb;color:#6d7e90;font:700 9px var(--font-mono);}
+#modalJustificativasLoteAtraso .lote-atraso-card-deadline{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;border-radius:7px;background:#f6f8fa;color:#718195;font-size:9px;}
+#modalJustificativasLoteAtraso .lote-atraso-card-deadline strong{color:#455d73;font-weight:800;}
+#modalJustificativasLoteAtraso .lote-atraso-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;}
+#modalJustificativasLoteAtraso .lote-atraso-field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+#modalJustificativasLoteAtraso .lote-atraso-field label{color:#40566c;font-size:10px;font-weight:800;}
+#modalJustificativasLoteAtraso .lote-atraso-field label small{margin-left:5px;color:#8996a4;font-size:8px;font-weight:500;}
+#modalJustificativasLoteAtraso .lote-atraso-field select{width:100%;height:39px;padding:0 11px;border:1px solid #d6e0e9;border-radius:8px;background:#fff;color:#263c52;font:11px var(--font-ui);outline:none;}
+#modalJustificativasLoteAtraso .lote-atraso-field select:focus{border-color:#5c91ad;box-shadow:0 0 0 3px rgba(81,139,171,.12);}
+#modalJustificativasLoteAtraso .lote-atraso-field option,#modalJustificativasLoteAtraso .lote-atraso-field optgroup{background:#fff;color:#263c52;}
+#modalJustificativasLoteAtraso .lote-atraso-field textarea{width:100%;min-height:72px;resize:vertical;padding:9px 10px;border:1px solid #d6e0e9;border-radius:8px;background:#fff;color:#263c52;font:10px/1.45 var(--font-ui);outline:none;}
+#modalJustificativasLoteAtraso .lote-atraso-field textarea:focus{border-color:#5c91ad;box-shadow:0 0 0 3px rgba(81,139,171,.12);}
+#modalJustificativasLoteAtraso .lote-atraso-field textarea::placeholder{color:#a2adb8;}
+#modalJustificativasLoteAtraso .lote-atraso-error{min-height:13px;color:#b44742;font-size:9px;line-height:1.35;}
+#modalJustificativasLoteAtraso .lote-atraso-global-error{padding:10px 12px;border:1px solid #f1c7c2;border-radius:8px;background:#fff5f4;color:#a9433d;font-size:10px;line-height:1.45;}
+#modalJustificativasLoteAtraso .lote-atraso-footer{display:flex;justify-content:flex-end;gap:9px;padding:14px 22px;border-top:1px solid #e8edf2;background:#fff;}
+#modalJustificativasLoteAtraso .lote-atraso-cancel{min-height:39px;padding:0 15px;border:1px solid #dbe3ea;border-radius:9px;background:#fff;color:#566b7e;font-size:10px;font-weight:750;cursor:pointer;}
+#modalJustificativasLoteAtraso .lote-atraso-submit{min-height:39px;display:inline-flex;align-items:center;gap:10px;padding:0 16px;border:1px solid #e18a42;border-radius:9px;background:linear-gradient(135deg,#f5a04e,#e98938);color:#2e1b0b;font-size:10px;font-weight:850;cursor:pointer;box-shadow:0 3px 8px rgba(211,119,48,.15);}
+#modalJustificativasLoteAtraso .lote-atraso-submit:disabled{opacity:.6;cursor:wait;}
+#modalJustificativasLoteAtraso .lote-atraso-submit span{font-size:15px;}
+@media(max-width:700px){
+  #modalJustificativasLoteAtraso{padding:9px;}
+  #modalJustificativasLoteAtraso .modal-justificativas-lote{width:100%;max-width:100%;max-height:96dvh;border-radius:13px!important;}
+  #modalJustificativasLoteAtraso .lote-atraso-header{padding:17px 17px 14px;}
+  #modalJustificativasLoteAtraso .lote-atraso-header h2{font-size:17px;}
+  #modalJustificativasLoteAtraso .lote-atraso-summary{margin:12px 13px 0;}
+  #modalJustificativasLoteAtraso .lote-atraso-body{padding:12px 13px 15px;}
+  #modalJustificativasLoteAtraso .lote-atraso-fields{grid-template-columns:minmax(0,1fr);}
+  #modalJustificativasLoteAtraso .lote-atraso-footer{padding:12px 13px;}
+  #modalJustificativasLoteAtraso .lote-atraso-cancel,#modalJustificativasLoteAtraso .lote-atraso-submit{flex:1;justify-content:center;padding:0 9px;font-size:9px;}
+}
+
+</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -4570,6 +4622,31 @@ button,input,select,textarea{font-family:var(--font-ui);}
   </div>
 </div>
 
+<div id="modalJustificativasLoteAtraso" class="modal-overlay">
+  <div class="modal modal-justificativas-lote" role="dialog" aria-modal="true" aria-labelledby="tituloJustificativasLoteAtraso">
+    <header class="lote-atraso-header">
+      <div>
+        <div class="modal-kicker">PERFINORTE · CONFERÊNCIA DE ENTREGAS</div>
+        <h2 id="tituloJustificativasLoteAtraso">Justificativas necessárias</h2>
+        <p id="descricaoJustificativasLoteAtraso">Antes de confirmar, informe o motivo de cada entrega atrasada.</p>
+      </div>
+      <button type="button" class="lote-atraso-close" onclick="fecharModalJustificativasLoteAtraso_()" aria-label="Fechar">&times;</button>
+    </header>
+    <div class="lote-atraso-summary">
+      <span class="lote-atraso-summary-icon">!</span>
+      <div><strong id="resumoJustificativasLoteAtraso">Existem entregas atrasadas neste lote.</strong><small>Nenhuma confirmação será aplicada enquanto faltar uma justificativa obrigatória.</small></div>
+    </div>
+    <div class="lote-atraso-body">
+      <div id="listaJustificativasLoteAtraso" class="lote-atraso-list"></div>
+      <div id="erroJustificativasLoteAtraso" class="lote-atraso-global-error" role="alert" aria-live="assertive" hidden></div>
+    </div>
+    <footer class="lote-atraso-footer">
+      <button type="button" class="lote-atraso-cancel" onclick="fecharModalJustificativasLoteAtraso_()">Cancelar</button>
+      <button type="button" class="lote-atraso-submit" id="btnSalvarJustificativasLoteAtraso" onclick="salvarJustificativasLoteAtraso_()">Salvar motivos e confirmar lote <span aria-hidden="true">→</span></button>
+    </footer>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -5342,33 +5419,165 @@ function renderListaConfirmacoes_(){
   }).join('');
 }
 
-async function confirmarUma(linha){
+let contextoConfirmacaoLoteAtraso_=null;
+
+function opcoesMotivoAtrasoLote_(){
+  return '<option value="">Selecione o motivo</option>'+
+    '<optgroup label="Produção e suprimentos">'+
+      '<option value="Atraso na produção">Atraso na produção</option>'+
+      '<option value="Falta de matéria-prima ou estoque">Falta de matéria-prima ou estoque</option>'+
+      '<option value="Atraso de fornecedor">Atraso de fornecedor</option>'+
+      '<option value="Reprogramação da produção">Reprogramação da produção</option>'+
+    '</optgroup>'+
+    '<optgroup label="Logística e cliente">'+
+      '<option value="Problema de transporte/logística">Problema de transporte/logística</option>'+
+      '<option value="Indisponibilidade do cliente">Indisponibilidade do cliente</option>'+
+      '<option value="Alteração solicitada pelo cliente">Alteração solicitada pelo cliente</option>'+
+    '</optgroup>'+
+    '<optgroup label="Processos e planejamento">'+
+      '<option value="Informações pendentes do pedido">Informações pendentes do pedido</option>'+
+      '<option value="Problema operacional">Problema operacional</option>'+
+      '<option value="Erro no planejamento do prazo">Erro no planejamento do prazo</option>'+
+    '</optgroup>'+
+    '<optgroup label="Fatores externos"><option value="Condições externas">Condições externas</option></optgroup>'+
+    '<optgroup label="Outras situações"><option value="Outros">Outros</option></optgroup>';
+}
+
+function abrirModalJustificativasLoteAtraso_(itens,origem,linhaUnica){
+  const lista=Array.isArray(itens)?itens:[];
+  if(!lista.length){mostrarToast("Não foi possível identificar as entregas atrasadas deste lote.",true);return;}
+  contextoConfirmacaoLoteAtraso_={origem:origem==="uma"?"uma":"lote",linha:linhaUnica||null};
+  const container=document.getElementById("listaJustificativasLoteAtraso");
+  const total=lista.length;
+  container.innerHTML=lista.map(function(item,index){
+    const linha=Number(item.linha)||0;
+    const cliente=escapeAttr_(item.cliente||"Cliente não identificado");
+    const codigo=escapeAttr_(String(item.codigo||"Não informado"));
+    const motorista=escapeAttr_(String(item.motorista||"Não informado"));
+    const previsao=escapeAttr_(item.previsaoOriginal?formatarDataBR_(item.previsaoOriginal):"Não informada");
+    return '<article class="lote-atraso-card" data-linha="'+linha+'">'+
+      '<div class="lote-atraso-card-head"><div><div class="lote-atraso-card-client">'+cliente+'</div>'+
+      '<div class="lote-atraso-card-meta"><span>Código '+codigo+'</span><span>Motorista: '+motorista+'</span></div></div>'+
+      '<span class="lote-atraso-card-count">'+(index+1)+' / '+total+'</span></div>'+
+      '<div class="lote-atraso-card-deadline">Previsão original: <strong>'+previsao+'</strong></div>'+
+      '<div class="lote-atraso-fields">'+
+        '<div class="lote-atraso-field"><label>Motivo do atraso <small>Obrigatório</small></label>'+
+          '<select class="lote-atraso-motivo" data-linha="'+linha+'">'+opcoesMotivoAtrasoLote_()+'</select>'+
+          '<div class="lote-atraso-error" aria-live="polite"></div></div>'+
+        '<div class="lote-atraso-field"><label>Observação adicional <small>Obrigatória para “Outros”</small></label>'+
+          '<textarea class="lote-atraso-observacao" data-linha="'+linha+'" rows="3" placeholder="Detalhe a ocorrência quando necessário..."></textarea>'+
+          '<div class="lote-atraso-error" aria-live="polite"></div></div>'+
+      '</div>'+
+    '</article>';
+  }).join("");
+  const titulo=document.getElementById("tituloJustificativasLoteAtraso");
+  const descricao=document.getElementById("descricaoJustificativasLoteAtraso");
+  const resumo=document.getElementById("resumoJustificativasLoteAtraso");
+  const botao=document.getElementById("btnSalvarJustificativasLoteAtraso");
+  if(titulo)titulo.textContent=origem==="uma"?"Justificativa da entrega atrasada":"Justificativas necessárias";
+  if(descricao)descricao.textContent=origem==="uma"?"Informe o motivo antes de confirmar esta entrega.":"Informe o motivo de cada entrega atrasada antes de confirmar o lote.";
+  if(resumo)resumo.textContent=total+" entrega(s) atrasada(s) precisam de justificativa.";
+  if(botao)botao.textContent=origem==="uma"?"Salvar motivo e confirmar entrega":"Salvar motivos e confirmar lote →";
+  const erro=document.getElementById("erroJustificativasLoteAtraso");
+  if(erro){erro.hidden=true;erro.textContent="";}
+  document.getElementById("modalJustificativasLoteAtraso").classList.add("show");
+  container.scrollTop=0;
+}
+
+function fecharModalJustificativasLoteAtraso_(){
+  const modal=document.getElementById("modalJustificativasLoteAtraso");
+  if(modal)modal.classList.remove("show");
+  contextoConfirmacaoLoteAtraso_=null;
+}
+
+async function salvarJustificativasLoteAtraso_(){
+  const contexto=contextoConfirmacaoLoteAtraso_;
+  if(!contexto)return;
+  const container=document.getElementById("listaJustificativasLoteAtraso");
+  const cards=Array.from(container.querySelectorAll(".lote-atraso-card"));
+  const justificativas=[];
+  let primeiroErro=null;
+  cards.forEach(function(card){
+    const linha=Number(card.getAttribute("data-linha"))||0;
+    const motivoEl=card.querySelector(".lote-atraso-motivo");
+    const obsEl=card.querySelector(".lote-atraso-observacao");
+    const erros=card.querySelectorAll(".lote-atraso-error");
+    const motivo=motivoEl?motivoEl.value:"";
+    const observacao=obsEl?obsEl.value.trim():"";
+    let erroMotivo="",erroObs="";
+    if(!motivo)erroMotivo="Selecione um motivo.";
+    if(motivo==="Outros"&&!observacao)erroObs="Descreva o que aconteceu.";
+    if(erros[0])erros[0].textContent=erroMotivo;
+    if(erros[1])erros[1].textContent=erroObs;
+    if((erroMotivo||erroObs)&&!primeiroErro)primeiroErro=card;
+    justificativas.push({linha:linha,motivo:motivo,observacao:observacao});
+  });
+  if(primeiroErro){
+    primeiroErro.scrollIntoView({behavior:"smooth",block:"center"});
+    const erro=document.getElementById("erroJustificativasLoteAtraso");
+    if(erro){erro.hidden=false;erro.textContent="Preencha todas as justificativas obrigatórias para continuar.";}
+    return;
+  }
+
+  const botao=document.getElementById("btnSalvarJustificativasLoteAtraso");
+  const erroGlobal=document.getElementById("erroJustificativasLoteAtraso");
+  if(erroGlobal){erroGlobal.hidden=true;erroGlobal.textContent="";}
+  if(botao){botao.disabled=true;botao.textContent="Validando e confirmando...";}
   try{
-    const res = await chamarAPI_POST_({ acao: 'confirmarEntrega', linha: linha });
-    if (!res.ok){ mostrarToast('Erro: ' + res.erro, true); return; }
-    mostrarToast('Confirmado!');
+    const res=contexto.origem==="uma"
+      ?await chamarAPI_POST_({acao:"confirmarEntrega",linha:contexto.linha,justificativa:justificativas[0]})
+      :await chamarAPI_POST_({acao:"confirmarTodas",justificativas:justificativas});
+    if(res&&res.requerJustificativas===true){
+      abrirModalJustificativasLoteAtraso_(res.atrasadas||[],contexto.origem,contexto.linha);
+      const aviso=document.getElementById("erroJustificativasLoteAtraso");
+      if(aviso){aviso.hidden=false;aviso.textContent="A conferência mudou enquanto você preenchia. Revise as justificativas listadas e tente novamente.";}
+      return;
+    }
+    if(!res||res.ok!==true)throw new Error((res&&(res.erro||res.error))||"O servidor não confirmou as entregas.");
+    const total=contexto.origem==="uma"?1:Number(res.total||0);
+    fecharModalJustificativasLoteAtraso_();
+    mostrarToast(contexto.origem==="uma"?"Entrega confirmada com justificativa.":total+" entrega(s) confirmada(s) com segurança.");
+    if(contexto.origem==="lote")fecharModalConfirmacoes();
     await carregarConfirmacoesPendentes();
     renderListaConfirmacoes_();
-    carregarEntregas();
+    await carregarEntregas();
   }catch(err){
-    mostrarToast('Erro: ' + err, true);
+    if(erroGlobal){erroGlobal.hidden=false;erroGlobal.textContent=String(err&&err.message?err.message:err);}
+  }finally{
+    if(botao){botao.disabled=false;botao.textContent=contexto.origem==="uma"?"Salvar motivo e confirmar entrega":"Salvar motivos e confirmar lote →";}
   }
 }
 
-async function confirmarTodasPendentes(){
-  if (!confirmacoesPendentes.length) return;
-  if (!confirm('Confirmar todas as ' + confirmacoesPendentes.length + ' entrega(s) marcadas pelo motorista?')) return;
-
+async function confirmarUma(linha){
   try{
-    const res = await chamarAPI_POST_({ acao: 'confirmarTodas' });
-    if (!res.ok){ mostrarToast('Erro: ' + res.erro, true); return; }
-    mostrarToast((res.total || 0) + ' confirmada(s)!');
+    const res=await chamarAPI_POST_({acao:"confirmarEntrega",linha:linha});
+    if(res&&res.requerJustificativas===true){
+      abrirModalJustificativasLoteAtraso_(res.atrasadas||[],"uma",linha);
+      return;
+    }
+    if(!res||res.ok!==true){mostrarToast("Erro: "+((res&&(res.erro||res.error))||"Não foi possível confirmar."),true);return;}
+    mostrarToast("Confirmado!");
+    await carregarConfirmacoesPendentes();
+    renderListaConfirmacoes_();
+    await carregarEntregas();
+  }catch(err){mostrarToast("Erro: "+err,true);}
+}
+
+async function confirmarTodasPendentes(){
+  if(!confirmacoesPendentes.length)return;
+  if(!confirm("Confirmar todas as "+confirmacoesPendentes.length+" entrega(s) marcadas pelo motorista?"))return;
+  try{
+    const res=await chamarAPI_POST_({acao:"confirmarTodas"});
+    if(res&&res.requerJustificativas===true){
+      abrirModalJustificativasLoteAtraso_(res.atrasadas||[],"lote",null);
+      return;
+    }
+    if(!res||res.ok!==true){mostrarToast("Erro: "+((res&&(res.erro||res.error))||"Não foi possível confirmar o lote."),true);return;}
+    mostrarToast((res.total||0)+" confirmada(s)!");
     fecharModalConfirmacoes();
     await carregarConfirmacoesPendentes();
-    carregarEntregas();
-  }catch(err){
-    mostrarToast('Erro: ' + err, true);
-  }
+    await carregarEntregas();
+  }catch(err){mostrarToast("Erro: "+err,true);}
 }
 
 /* ===== VISÃO EM TABELA (editar direto, sem precisar abrir a planilha) ===== */
