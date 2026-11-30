@@ -3984,7 +3984,7 @@ function concluirEntrega(linha, motivo, observacao, ambiente, usuario) {
  * Substitui atualizarCampoEntrega() existente.
  * Registros de data são feitos sob lock e nunca sobrescrevem a previsão original.
  */
-function atualizarCampoEntrega(linha, campo, valor) {
+function atualizarCampoEntrega(linha, campo, valor, ambiente, usuario) {
   const linhaNum = parseInt(linha, 10);
   const ss = SpreadsheetApp.getActive();
   const hist = ss.getSheetByName(CFG.HIST);
