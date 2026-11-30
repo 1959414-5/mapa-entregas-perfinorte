@@ -2197,7 +2197,6 @@ function doGet(e) {
 
   if (!validarWorkerMapa_(p.secret)) return jsonOutput_({ok:false,erro:"Acesso não autorizado"});
   const papel=normalizarPapelMapa_(p._authRole), ambiente=normalizarAmbienteMapa_(p._ambiente);
-  if(ambiente==="TESTE"&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"O ambiente de teste é exclusivo do perfil ADMIN."});
   switch (p.formato) {
     case "dados":
       return doGetDados_(e);
@@ -2255,7 +2254,6 @@ function doPost(e) {
 
     if (!validarWorkerMapa_(body._workerSecret)) return jsonOutput_({ok:false,erro:"Acesso não autorizado"});
     const papel=normalizarPapelMapa_(body._authRole), ambiente=normalizarAmbienteMapa_(body._ambiente), acao=String(body.acao||"");
-    if(ambiente==="TESTE"&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"O ambiente de teste é exclusivo do perfil ADMIN."});
     const somenteAdmin=["salvarConfigModulosFrota","salvarVeiculo","alterarSituacaoVeiculo"];
     if(somenteAdmin.indexOf(acao)>=0&&papel!=="ADMIN")return jsonOutput_({ok:false,erro:"Ação permitida somente ao perfil ADMIN."});
     if(acao==="criarViagem"&&["ADMIN","FATURAMENTO"].indexOf(papel)<0)return jsonOutput_({ok:false,erro:"Somente ADMIN ou FATURAMENTO pode criar viagens."});
