@@ -3431,6 +3431,7 @@ button,input,select,textarea{font-family:var(--font-ui);}
 .pbi-tooltip-title{margin-top:5px;color:#20374e;font-size:12px;font-weight:800;line-height:1.35;}
 .pbi-tooltip-value{margin-top:7px;color:#1f7388;font:800 19px var(--font-mono);letter-spacing:-.03em;}
 .pbi-tooltip-detail{margin-top:5px;color:#718398;font-size:9px;line-height:1.5;}
+.pbi-tooltip-detail{white-space:pre-line;}
 .pbi-tooltip-source{margin-top:9px;padding-top:8px;border-top:1px solid #edf1f4;color:#9aa6b2;font-size:8px;line-height:1.4;}
 .pbi-tooltip-target{cursor:help!important;}
 .pbi-tooltip-target:focus-visible{outline:2px solid #5b91ae;outline-offset:2px;}
@@ -9468,7 +9469,11 @@ function atualizarDashboard_(){
     if(!vendedores.length)renderDashSemDados_('dashPorVendedor','Sem dados para os filtros selecionados.');
     else porVendedor.innerHTML=
       '<div class="dash-legend"><span><i style="background:#579b78"></i>Entregue</span><span><i style="background:#d3a94a"></i>Em andamento</span><span><i style="background:#a5afbd"></i>Em fila / outros</span></div>'+
-      vendedores.map(([nome,v])=>'<div class="dash-stack-row"><span class="dash-row-label" title="'+escapeAttr_(nome)+'">'+escapeAttr_(nome)+'</span><div class="dash-stacked"><span style="width:'+(v.entregue/v.total*100)+'%;background:#579b78"></span><span style="width:'+(v.andamento/v.total*100)+'%;background:#d3a94a"></span><span style="width:'+(v.fila/v.total*100)+'%;background:#a5afbd"></span></div><span class="dash-row-total">'+v.total+'</span></div>').join('');
+      vendedores.map(([nome,v])=>{
+        const pct=n=>v.total?((n/v.total)*100).toFixed(1).replace('.',',')+'%':'0%';
+        const detalhe='Entregue: '+v.entregue+' ('+pct(v.entregue)+') · Em andamento: '+v.andamento+' ('+pct(v.andamento)+') · Em fila / outros: '+v.fila+' ('+pct(v.fila)+')';
+        return '<div class="dash-stack-row" data-pbi-title="'+escapeAttr_(nome)+' · Entregas por status" data-pbi-value="'+v.total+' entregas" data-pbi-detail="'+escapeAttr_(detalhe)+'"><span class="dash-row-label" title="'+escapeAttr_(nome)+'">'+escapeAttr_(nome)+'</span><div class="dash-stacked"><span style="width:'+(v.entregue/v.total*100)+'%;background:#579b78"></span><span style="width:'+(v.andamento/v.total*100)+'%;background:#d3a94a"></span><span style="width:'+(v.fila/v.total*100)+'%;background:#a5afbd"></span></div><span class="dash-row-total">'+v.total+'</span></div>';
+      }).join('');
   }
 
   const mapaMotorista={};
@@ -9487,7 +9492,11 @@ function atualizarDashboard_(){
     if(!motoristas.length)renderDashSemDados_('dashPorMotorista','Sem entregas atribuídas a motoristas nos filtros selecionados.');
     else porMotorista.innerHTML=
       '<div class="dash-legend"><span><i style="background:#579b78"></i>Entregue</span><span><i style="background:#d3a94a"></i>Em andamento</span><span><i style="background:#a5afbd"></i>Em fila / outros</span></div>'+
-      motoristas.map(([nome,v])=>'<div class="dash-stack-row"><span class="dash-row-label" title="'+escapeAttr_(nome)+'">'+escapeAttr_(nome)+'</span><div class="dash-stacked"><span style="width:'+(v.entregue/v.total*100)+'%;background:#579b78"></span><span style="width:'+(v.andamento/v.total*100)+'%;background:#d3a94a"></span><span style="width:'+(v.fila/v.total*100)+'%;background:#a5afbd"></span></div><span class="dash-row-total">'+v.total+'</span></div>').join('');
+      motoristas.map(([nome,v])=>{
+        const pct=n=>v.total?((n/v.total)*100).toFixed(1).replace('.',',')+'%':'0%';
+        const detalhe='Entregue: '+v.entregue+' ('+pct(v.entregue)+') · Em andamento: '+v.andamento+' ('+pct(v.andamento)+') · Em fila / outros: '+v.fila+' ('+pct(v.fila)+')';
+        return '<div class="dash-stack-row" data-pbi-title="'+escapeAttr_(nome)+' · Entregas por status" data-pbi-value="'+v.total+' entregas" data-pbi-detail="'+escapeAttr_(detalhe)+'"><span class="dash-row-label" title="'+escapeAttr_(nome)+'">'+escapeAttr_(nome)+'</span><div class="dash-stacked"><span style="width:'+(v.entregue/v.total*100)+'%;background:#579b78"></span><span style="width:'+(v.andamento/v.total*100)+'%;background:#d3a94a"></span><span style="width:'+(v.fila/v.total*100)+'%;background:#a5afbd"></span></div><span class="dash-row-total">'+v.total+'</span></div>';
+      }).join('');
   }
 
   const semanas={};
@@ -9505,7 +9514,7 @@ function atualizarDashboard_(){
       const max=Math.max(1,...semanasOrdenadas.map(x=>x[1]));
       evolucao.innerHTML='<div class="dash-weekly">'+semanasOrdenadas.map(([sem,n])=>{
         const d=new Date(sem+'T12:00:00');const rot=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
-        return '<div class="dash-week"><strong>'+n+'</strong><div class="dash-week-bar" style="height:'+Math.max(3,n/max*105)+'px"></div><small>'+rot+'</small></div>';
+        return '<div class="dash-week" data-pbi-title="Semana de '+rot+'" data-pbi-value="'+n+' entrega(s)" data-pbi-detail="Entregas concluídas na semana iniciada em '+rot+'."><strong>'+n+'</strong><div class="dash-week-bar" style="height:'+Math.max(3,n/max*105)+'px"></div><small>'+rot+'</small></div>';
       }).join('')+'</div>';
     }
   }
@@ -9831,7 +9840,7 @@ function atualizarResumoVisual_(total, cidades, semGeo){
 (function(){
   if(window.__perfinortePowerBITooltips)return;
   window.__perfinortePowerBITooltips=true;
-  const SELECTOR='.dashboard-kpi,.dashboard-card,.dashboard-ranking-card,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-portfolio-legend div,.dash-cycle-hero,.dash-bar-row,.dash-week,.dashboard-table tbody tr,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
+  const SELECTOR='.dashboard-kpi,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-portfolio-legend div,.dash-cycle-hero,.dash-bar-row,.dash-week,.dashboard-table tbody tr,.fleet-kpi,.fleet-donut,.vdash-kpi,.vdash-row';
   const tip=document.createElement('div');
   tip.className='pbi-tooltip';
   tip.setAttribute('role','tooltip');
@@ -9850,10 +9859,11 @@ function atualizarResumoVisual_(total, cidades, semGeo){
       const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.dash-bar-value,.dash-week strong,.dashboard-table td:nth-child(2),.fleet-kpi strong,.vdash-kpi strong');
       const note=el.dataset.pbiDetail||texto(el,'.k-note,.dash-panel-head p,.dash-panel>header p,.fleet-panel p,.dash-mini-stat small,.dash-footnote,.dash-cycle-row,.dash-city-item,.dash-client-row,.vdash-panel header p,.vdash-kpi small,.vdash-row-label');
       const detail=el.dataset.pbiDetail||note;
-      if(!title&&!value&&!detail)return;
+      // Sem valor ou descrição real não há tooltip: evita cartões/painéis vazios.
+      if(!value&&!detail)return;
       if(!el.dataset.pbiTitle)el.dataset.pbiTitle=title||'Detalhamento';
       if(!el.dataset.pbiValue)el.dataset.pbiValue=value;
-      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'Detalhamento do indicador exibido no dashboard.';
+      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'';
       el.dataset.pbiReady='1';
       el.classList.add('pbi-tooltip-target');
       if(!el.hasAttribute('tabindex')&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.setAttribute('tabindex','0');
