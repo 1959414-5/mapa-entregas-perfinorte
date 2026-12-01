@@ -3423,6 +3423,19 @@ button,input,select,textarea{font-family:var(--font-ui);}
 }
 
 </style>
+<style>
+/* ===== Tooltip analítico estilo Power BI ===== */
+.pbi-tooltip{position:fixed;z-index:99999;display:none;width:min(290px,calc(100vw - 24px));padding:12px 14px;border:1px solid #d5e0e9;border-radius:10px;background:#fff;color:#24384d;box-shadow:0 12px 32px rgba(19,39,58,.2);pointer-events:none;font-family:var(--font-ui);}
+.pbi-tooltip.is-visible{display:block;}
+.pbi-tooltip-kicker{color:#7690a4;font:700 8px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;}
+.pbi-tooltip-title{margin-top:5px;color:#20374e;font-size:12px;font-weight:800;line-height:1.35;}
+.pbi-tooltip-value{margin-top:7px;color:#1f7388;font:800 19px var(--font-mono);letter-spacing:-.03em;}
+.pbi-tooltip-detail{margin-top:5px;color:#718398;font-size:9px;line-height:1.5;}
+.pbi-tooltip-source{margin-top:9px;padding-top:8px;border-top:1px solid #edf1f4;color:#9aa6b2;font-size:8px;line-height:1.4;}
+.pbi-tooltip-target{cursor:help!important;}
+.pbi-tooltip-target:focus-visible{outline:2px solid #5b91ae;outline-offset:2px;}
+
+</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -9814,5 +9827,69 @@ function atualizarResumoVisual_(total, cidades, semGeo){
 
 </script>
 <script src="./pwa-register.js" defer></script>
+<script>
+(function(){
+  if(window.__perfinortePowerBITooltips)return;
+  window.__perfinortePowerBITooltips=true;
+  const SELECTOR='.dashboard-kpi,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-cycle-hero,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
+  const tip=document.createElement('div');
+  tip.className='pbi-tooltip';
+  tip.setAttribute('role','tooltip');
+  tip.innerHTML='<div class="pbi-tooltip-kicker">PERFINORTE · INDICADOR</div><div class="pbi-tooltip-title"></div><div class="pbi-tooltip-value"></div><div class="pbi-tooltip-detail"></div><div class="pbi-tooltip-source">Passe o mouse ou foque para consultar a definição do indicador.</div>';
+  document.body.appendChild(tip);
+  let ativo=null;
+  function texto(el,sel){const n=el.querySelector(sel);return n?(n.textContent||'').trim():'';}
+  function indexar(root){
+    if(!root||!root.querySelectorAll)return;
+    const els=[];
+    if(root.matches&&root.matches(SELECTOR))els.push(root);
+    root.querySelectorAll(SELECTOR).forEach(el=>els.push(el));
+    els.forEach(el=>{
+      if(el.dataset.pbiReady==='1')return;
+      const title=el.dataset.pbiTitle||texto(el,'.k-label,.dash-panel-head h2,.dash-panel h2,.fleet-panel h2,.vdash-panel h2,.dash-city-name,.dash-client-name,.dash-3d-label,.dash-row-label,.dash-mini-stat small,.fleet-kpi small,.vdash-kpi span');
+      const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.fleet-kpi strong,.vdash-kpi strong');
+      const note=el.dataset.pbiDetail||texto(el,'.k-note,.dash-panel-head p,.dash-panel>header p,.fleet-panel p,.dash-mini-stat small,.dash-footnote,.dash-cycle-row,.dash-city-item,.dash-client-row,.vdash-panel header p,.vdash-kpi small,.vdash-row-label');
+      const detail=el.dataset.pbiDetail||note;
+      if(!title&&!value&&!detail)return;
+      if(!el.dataset.pbiTitle)el.dataset.pbiTitle=title||'Detalhamento';
+      if(!el.dataset.pbiValue)el.dataset.pbiValue=value;
+      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'Detalhamento do indicador exibido no dashboard.';
+      el.dataset.pbiReady='1';
+      el.classList.add('pbi-tooltip-target');
+      if(!el.hasAttribute('tabindex')&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.setAttribute('tabindex','0');
+      if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Detalhes: '+(el.dataset.pbiTitle||'indicador'));
+    });
+  }
+  function pos(x,y){
+    const pad=14,w=tip.offsetWidth||290,h=tip.offsetHeight||120;
+    let left=x+16,top=y+16;
+    if(left+w>window.innerWidth-pad)left=x-w-16;
+    if(top+h>window.innerHeight-pad)top=y-h-16;
+    tip.style.left=Math.max(pad,left)+'px';
+    tip.style.top=Math.max(pad,top)+'px';
+  }
+  function show(el,x,y){
+    if(!el)return;
+    indexar(el);
+    if(!el.dataset.pbiTitle)return;
+    ativo=el;
+    tip.querySelector('.pbi-tooltip-title').textContent=el.dataset.pbiTitle;
+    tip.querySelector('.pbi-tooltip-value').textContent=el.dataset.pbiValue||'';
+    tip.querySelector('.pbi-tooltip-value').style.display=el.dataset.pbiValue?'block':'none';
+    tip.querySelector('.pbi-tooltip-detail').textContent=el.dataset.pbiDetail||'Detalhamento do indicador.';
+    tip.classList.add('is-visible');
+    pos(x||Math.round(window.innerWidth*.6),y||Math.round(window.innerHeight*.4));
+  }
+  function target(e){return e.target&&e.target.closest?e.target.closest(SELECTOR):null;}
+  document.addEventListener('pointerover',e=>{const el=target(e);if(el&&el!==ativo)show(el,e.clientX,e.clientY);});
+  document.addEventListener('pointermove',e=>{if(ativo&&tip.classList.contains('is-visible'))pos(e.clientX,e.clientY);});
+  document.addEventListener('pointerout',e=>{const el=target(e);if(el&&(!e.relatedTarget||!el.contains(e.relatedTarget))){ativo=null;tip.classList.remove('is-visible');}});
+  document.addEventListener('focusin',e=>{const el=target(e);if(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top+r.height/2);}});
+  document.addEventListener('focusout',e=>{const el=target(e);if(el){ativo=null;tip.classList.remove('is-visible');}});
+  indexar(document);
+  const obs=new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)indexar(n);}));});
+  obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
