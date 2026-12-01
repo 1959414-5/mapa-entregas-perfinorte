@@ -508,8 +508,8 @@ button,input,select,textarea{font-family:var(--font-ui);}
 
 <style>
 /* ===== Dashboard público de vendedores · somente leitura ===== */
-#app.dashboard-ativa{grid-template-columns:72px 328px minmax(0,1fr) 0;}
-#app.dashboard-ativa #sidebarDireito{display:none;}
+#app.dashboard-ativa{grid-template-columns:72px 0 minmax(0,1fr) 0;}
+#app.dashboard-ativa #sidebar,#app.dashboard-ativa #sidebarDireito{display:none!important;}
 #app.dashboard-ativa #sidebarDireitoToggle{display:none!important;}
 #mainContent.dashboard-ativa{background:#eef2f6;overflow:hidden;}
 #mainContent.dashboard-ativa .map-toolbar{display:none!important;}
@@ -561,6 +561,7 @@ button,input,select,textarea{font-family:var(--font-ui);}
 .pbi-tooltip-title{margin-top:5px;color:#20374e;font-size:12px;font-weight:800;line-height:1.35;}
 .pbi-tooltip-value{margin-top:7px;color:#1f7388;font:800 19px var(--font-mono);letter-spacing:-.03em;}
 .pbi-tooltip-detail{margin-top:5px;color:#718398;font-size:9px;line-height:1.5;}
+.pbi-tooltip-detail{white-space:pre-line;}
 .pbi-tooltip-source{margin-top:9px;padding-top:8px;border-top:1px solid #edf1f4;color:#9aa6b2;font-size:8px;line-height:1.4;}
 .pbi-tooltip-target{cursor:help!important;}
 .pbi-tooltip-target:focus-visible{outline:2px solid #5b91ae;outline-offset:2px;}
@@ -1231,8 +1232,32 @@ document.getElementById('motoristaSelect').addEventListener('change', aplicarFil
 
 /* ===== TABELA (só leitura — sem inputs de edição, sem botão de remover) ===== */
 
+let estadoSidebarsAntesDashboard_=null;
 function mostrarView(modo){
   if(!['mapa','tabela','dashboard'].includes(modo))modo='mapa';
+  const app=document.getElementById('app');
+  const entrandoDashboard=modo==='dashboard'&&!app.classList.contains('dashboard-ativa');
+  const saindoDashboard=modo!=='dashboard'&&app.classList.contains('dashboard-ativa');
+  if(entrandoDashboard){
+    estadoSidebarsAntesDashboard_={
+      esquerdo:app.classList.contains('sidebar-colapsado'),
+      direito:app.classList.contains('sidebar-direito-colapsado')
+    };
+    app.classList.add('sidebar-colapsado','sidebar-direito-colapsado');
+    document.getElementById('sidebarToggle').textContent='›';
+    document.getElementById('sidebarDireitoToggle').textContent='‹';
+    try{localStorage.setItem(SIDEBAR_CHAVE,'1');localStorage.setItem(SIDEBAR_DIREITO_CHAVE,'1');}catch(e){}
+  }else if(saindoDashboard&&estadoSidebarsAntesDashboard_){
+    app.classList.toggle('sidebar-colapsado',estadoSidebarsAntesDashboard_.esquerdo);
+    app.classList.toggle('sidebar-direito-colapsado',estadoSidebarsAntesDashboard_.direito);
+    document.getElementById('sidebarToggle').textContent=estadoSidebarsAntesDashboard_.esquerdo?'›':'‹';
+    document.getElementById('sidebarDireitoToggle').textContent=estadoSidebarsAntesDashboard_.direito?'‹':'›';
+    try{
+      localStorage.setItem(SIDEBAR_CHAVE,estadoSidebarsAntesDashboard_.esquerdo?'1':'0');
+      localStorage.setItem(SIDEBAR_DIREITO_CHAVE,estadoSidebarsAntesDashboard_.direito?'1':'0');
+    }catch(e){}
+    estadoSidebarsAntesDashboard_=null;
+  }
   modoAtual=modo;
   document.getElementById('btnVerMapa').classList.toggle('active',modo==='mapa');
   document.getElementById('btnVerTabela').classList.toggle('active',modo==='tabela');
@@ -1241,20 +1266,14 @@ function mostrarView(modo){
   document.getElementById('mapLegend').style.display=modo==='mapa'?'flex':'none';
   document.getElementById('tableView').style.display=modo==='tabela'?'block':'none';
   document.getElementById('dashboardView').hidden=modo!=='dashboard';
-  const app=document.getElementById('app');
   const main=document.getElementById('mainContent');
   app.classList.toggle('tabela-ativa',modo==='tabela');
   app.classList.toggle('dashboard-ativa',modo==='dashboard');
   main.classList.toggle('dashboard-ativa',modo==='dashboard');
   document.getElementById('sidebarDireitoToggle').style.display=(modo==='dashboard'||modo==='tabela')?'none':'flex';
-  if(modo==='mapa'){
-    setTimeout(function(){map.invalidateSize();},50);
-    render();
-  }else if(modo==='tabela'){
-    renderTabela();
-  }else{
-    atualizarDashboardVendedores_();
-  }
+  if(modo==='mapa'){setTimeout(function(){map.invalidateSize();},50);render();}
+  else if(modo==='tabela')renderTabela();
+  else atualizarDashboardVendedores_();
 }
 
 function prioridadeStatusBase_(status){
@@ -1551,7 +1570,8 @@ function renderizarBarrasVdash_(id,linhas,rodape){
   el.innerHTML=linhas.map(function(item){
     const pct=linhas.length&&item.valor?Math.max(2,item.valor/max*100):0;
     const detalhe=item.detalhe||item.valor+' registro(s)';
-    return '<div class="vdash-row pbi-tooltip-target" tabindex="0" data-pbi-title="'+escaparVdash_(item.nome)+'" data-pbi-value="'+escaparVdash_(formatarNumeroVdash_(item.valor))+'" data-pbi-detail="'+escaparVdash_(detalhe)+'">'+
+    const tooltip=item.valor>0?' pbi-tooltip-target" tabindex="0" data-pbi-title="'+escaparVdash_(item.nome)+'" data-pbi-value="'+escaparVdash_(formatarNumeroVdash_(item.valor))+'" data-pbi-detail="'+escaparVdash_(detalhe):'"';
+    return '<div class="vdash-row'+tooltip+'>'+
       '<span class="vdash-row-label">'+escaparVdash_(item.nome)+'</span>'+
       '<div class="vdash-track"><div class="vdash-fill" style="width:'+pct+'%"></div></div>'+
       '<strong class="vdash-value">'+formatarNumeroVdash_(item.valor)+'</strong></div>';
@@ -1650,7 +1670,7 @@ setInterval(carregarLocalizacoesMotoristas, 15000);
 (function(){
   if(window.__perfinortePowerBITooltips)return;
   window.__perfinortePowerBITooltips=true;
-  const SELECTOR='.dashboard-kpi,.dashboard-card,.dashboard-ranking-card,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-portfolio-legend div,.dash-cycle-hero,.dash-bar-row,.dash-week,.dashboard-table tbody tr,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
+  const SELECTOR='.dashboard-kpi,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-portfolio-legend div,.dash-cycle-hero,.dash-bar-row,.dash-week,.dashboard-table tbody tr,.fleet-kpi,.fleet-donut,.vdash-kpi,.vdash-row';
   const tip=document.createElement('div');
   tip.className='pbi-tooltip';
   tip.setAttribute('role','tooltip');
@@ -1669,10 +1689,11 @@ setInterval(carregarLocalizacoesMotoristas, 15000);
       const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.dash-bar-value,.dash-week strong,.dashboard-table td:nth-child(2),.fleet-kpi strong,.vdash-kpi strong');
       const note=el.dataset.pbiDetail||texto(el,'.k-note,.dash-panel-head p,.dash-panel>header p,.fleet-panel p,.dash-mini-stat small,.dash-footnote,.dash-cycle-row,.dash-city-item,.dash-client-row,.vdash-panel header p,.vdash-kpi small,.vdash-row-label');
       const detail=el.dataset.pbiDetail||note;
-      if(!title&&!value&&!detail)return;
+      // Sem valor ou descrição real não há tooltip: evita cartões/painéis vazios.
+      if(!value&&!detail)return;
       if(!el.dataset.pbiTitle)el.dataset.pbiTitle=title||'Detalhamento';
       if(!el.dataset.pbiValue)el.dataset.pbiValue=value;
-      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'Detalhamento do indicador exibido no dashboard.';
+      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'';
       el.dataset.pbiReady='1';
       el.classList.add('pbi-tooltip-target');
       if(!el.hasAttribute('tabindex')&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.setAttribute('tabindex','0');
