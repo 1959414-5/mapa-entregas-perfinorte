@@ -506,6 +506,64 @@ button,input,select,textarea{font-family:var(--font-ui);}
   .rail-link{transition:none!important;}
 }
 
+<style>
+/* ===== Dashboard público de vendedores · somente leitura ===== */
+#app.dashboard-ativa{grid-template-columns:72px 328px minmax(0,1fr) 0;}
+#app.dashboard-ativa #sidebarDireito{display:none;}
+#app.dashboard-ativa #sidebarDireitoToggle{display:none!important;}
+#mainContent.dashboard-ativa{background:#eef2f6;overflow:hidden;}
+#mainContent.dashboard-ativa .map-toolbar{display:none;}
+#mainContent.dashboard-ativa #map,#mainContent.dashboard-ativa #mapLegend,#mainContent.dashboard-ativa #tableView{display:none!important;}
+.vendors-dashboard{display:flex;flex-direction:column;gap:16px;flex:1 1 auto;min-height:0;height:100%;overflow:auto;padding:20px 22px 28px;background:#eef2f6;color:#1b2c40;font-family:var(--font-ui);}
+.vendors-dashboard[hidden]{display:none!important;}
+.vdash-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid #d7e1ea;border-radius:14px;background:linear-gradient(115deg,#13283b,#1c3c50);color:#f4f7fa;box-shadow:0 8px 22px rgba(24,48,70,.08);}
+.vdash-eyebrow{font:700 9px var(--font-mono);letter-spacing:.16em;color:#9bb2c5;}
+.vdash-header h1{margin:7px 0 5px;font-size:24px;font-weight:800;letter-spacing:-.04em;}
+.vdash-header p{margin:0;color:#c0cedb;font-size:11px;}
+.vdash-header-meta{display:flex;align-items:flex-end;flex-direction:column;gap:9px;white-space:nowrap;}
+.vdash-readonly{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:rgba(255,255,255,.08);font-size:9px;font-weight:800;letter-spacing:.06em;color:#e7eff5;}
+.vdash-readonly i{width:6px;height:6px;border-radius:50%;background:#49c997;}
+.vdash-header-meta small{color:#a9bdce;font:9px var(--font-mono);}
+.vdash-filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:14px 16px;border:1px solid #d8e2eb;border-radius:12px;background:#fff;box-shadow:0 2px 9px rgba(23,47,68,.025);}
+.vdash-filters label{display:flex;flex-direction:column;gap:6px;color:#63788d;font-size:10px;font-weight:700;min-width:120px;}
+.vdash-filters input,.vdash-filters select{height:36px;min-width:120px;padding:0 10px;border:1px solid #d7e1ea;border-radius:8px;background:#fbfcfd;color:#233b52;font:11px var(--font-ui);outline:none;}
+.vdash-filters input:focus,.vdash-filters select:focus{border-color:#5d90ab;box-shadow:0 0 0 3px rgba(76,136,169,.12);}
+.vdash-filters button{height:36px;padding:0 13px;border:1px solid #d6e0e8;border-radius:8px;background:#f6f8fa;color:#536b80;font:700 10px var(--font-ui);cursor:pointer;}
+.vdash-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;}
+.vdash-kpi{min-width:0;padding:15px 16px;border:1px solid #dce5ed;border-radius:11px;background:#fff;box-shadow:0 3px 10px rgba(20,43,64,.035);}
+.vdash-kpi span{display:block;color:#72869a;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
+.vdash-kpi strong{display:block;margin-top:8px;color:#1b3046;font:800 25px var(--font-mono);letter-spacing:-.045em;}
+.vdash-kpi small{display:block;margin-top:6px;color:#8292a2;font-size:9px;line-height:1.4;}
+.vdash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+.vdash-panel{min-width:0;padding:17px 18px 13px;border:1px solid #d8e2eb;border-radius:12px;background:#fff;box-shadow:0 3px 11px rgba(20,43,64,.035);}
+.vdash-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px;}
+.vdash-panel header span{color:#7390a5;font:700 8px var(--font-mono);letter-spacing:.12em;}
+.vdash-panel h2{margin:5px 0 4px;color:#20374d;font-size:14px;font-weight:800;letter-spacing:-.025em;}
+.vdash-panel p{margin:0;color:#8796a5;font-size:9px;line-height:1.45;}
+.vdash-panel header>b{flex:none;padding:5px 7px;border:1px solid #e0e8ef;border-radius:6px;background:#f8fafb;color:#8393a1;font:700 8px var(--font-mono);}
+.vdash-chart-list{display:flex;flex-direction:column;gap:11px;min-height:110px;}
+.vdash-row{display:grid;grid-template-columns:minmax(92px,145px) minmax(60px,1fr) 38px;align-items:center;gap:10px;min-width:0;padding:2px 0;}
+.vdash-row-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536a7f;font-size:10px;font-weight:650;}
+.vdash-track{height:9px;overflow:hidden;border-radius:99px;background:#edf2f6;}
+.vdash-fill{height:100%;min-width:2px;border-radius:99px;background:linear-gradient(90deg,#268da3,#57b7bf);}
+.vdash-value{text-align:right;color:#243d54;font:700 10px var(--font-mono);}
+.vdash-empty{display:flex;align-items:center;justify-content:center;min-height:105px;color:#91a0ad;font-size:10px;}
+.vdash-panel footer{margin-top:15px;padding-top:10px;border-top:1px solid #edf1f4;color:#8a98a6;font-size:9px;line-height:1.5;}
+.vdash-disclaimer{padding:10px 12px;border:1px solid #dce6ed;border-radius:9px;background:#f7fafc;color:#8091a0;font-size:9px;line-height:1.5;}
+@media(max-width:1200px){.vdash-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}.vdash-filters label{flex:1 1 140px;}}
+@media(max-width:820px){.vendors-dashboard{padding:14px 12px 22px;}.vdash-header{align-items:flex-start;flex-direction:column;padding:18px;}.vdash-header-meta{align-items:flex-start;}.vdash-grid{grid-template-columns:1fr;}}
+@media(max-width:560px){.vdash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.vdash-kpi{padding:12px;}.vdash-kpi strong{font-size:21px;}.vdash-row{grid-template-columns:minmax(76px,110px) minmax(40px,1fr) 32px;gap:7px;}}
+/* ===== Tooltip analítico estilo Power BI ===== */
+.pbi-tooltip{position:fixed;z-index:99999;display:none;width:min(290px,calc(100vw - 24px));padding:12px 14px;border:1px solid #d5e0e9;border-radius:10px;background:#fff;color:#24384d;box-shadow:0 12px 32px rgba(19,39,58,.2);pointer-events:none;font-family:var(--font-ui);}
+.pbi-tooltip.is-visible{display:block;}
+.pbi-tooltip-kicker{color:#7690a4;font:700 8px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;}
+.pbi-tooltip-title{margin-top:5px;color:#20374e;font-size:12px;font-weight:800;line-height:1.35;}
+.pbi-tooltip-value{margin-top:7px;color:#1f7388;font:800 19px var(--font-mono);letter-spacing:-.03em;}
+.pbi-tooltip-detail{margin-top:5px;color:#718398;font-size:9px;line-height:1.5;}
+.pbi-tooltip-source{margin-top:9px;padding-top:8px;border-top:1px solid #edf1f4;color:#9aa6b2;font-size:8px;line-height:1.4;}
+.pbi-tooltip-target{cursor:help!important;}
+.pbi-tooltip-target:focus-visible{outline:2px solid #5b91ae;outline-offset:2px;}
+
 </style>
 </head>
 <body>
@@ -521,6 +579,9 @@ button,input,select,textarea{font-family:var(--font-ui);}
     </button>
     <button id="btnVerTabela" class="rail-link" type="button" onclick="mostrarView('tabela')" title="Tabela de entregas" aria-label="Tabela de entregas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14.5h16M9.5 9v11.5M15 9v11.5"/></svg>
+    </button>
+    <button id="btnVerDashboard" class="rail-link" type="button" onclick="mostrarView('dashboard')" title="Dashboard de entregas" aria-label="Dashboard de entregas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><rect x="7" y="11" width="3" height="5" rx=".5"/><rect x="13" y="7" width="3" height="9" rx=".5"/><rect x="19" y="3" width="3" height="13" rx=".5"/></svg>
     </button>
   </nav>
   <button id="sidebarToggle" onclick="alternarSidebar()" title="Minimizar/maximizar painel">‹</button>
@@ -598,6 +659,48 @@ button,input,select,textarea{font-family:var(--font-ui);}
       <span><i class="legend-dot period-undefined"></i>Sem período definido</span>
     </div>
     <div id="tableView"><div id="tabelaContainer"></div></div>
+    <section id="dashboardView" class="vendors-dashboard" aria-label="Dashboard de entregas" hidden>
+  <header class="vdash-header">
+    <div>
+      <div class="vdash-eyebrow">PERFINORTE · INTELIGÊNCIA OPERACIONAL</div>
+      <h1>Dashboard de entregas</h1>
+      <p>Indicadores e distribuição da carteira de entregas. Área somente para visualização.</p>
+    </div>
+    <div class="vdash-header-meta"><span class="vdash-readonly"><i></i> SOMENTE VISUALIZAÇÃO</span><small id="vdashUpdatedAt">Aguardando dados</small></div>
+  </header>
+  <section class="vdash-filters" aria-label="Filtros do dashboard">
+    <label>Previsão de<input id="vdashDateFrom" type="date" onchange="atualizarDashboardVendedores_()"></label>
+    <label>Até<input id="vdashDateTo" type="date" onchange="atualizarDashboardVendedores_()"></label>
+    <label>Motorista<select id="vdashDriver" onchange="atualizarDashboardVendedores_()"><option value="">Todos</option></select></label>
+    <label>Período<select id="vdashPeriod" onchange="atualizarDashboardVendedores_()"><option value="">Todos</option><option value="MANHÃ">Manhã</option><option value="TARDE">Tarde</option><option value="INDEFINIDO">Não definido</option></select></label>
+    <label>Status<select id="vdashStatus" onchange="atualizarDashboardVendedores_()"><option value="">Todos</option><option value="ENTREGUE">Entregue</option><option value="EM ANDAMENTO">Em andamento</option><option value="EM FILA">Em fila</option><option value="VAZIO">Sem status</option></select></label>
+    <button type="button" onclick="limparFiltrosDashboardVendedores_()">Limpar filtros</button>
+  </section>
+  <section id="vdashKpis" class="vdash-kpis" aria-label="Indicadores principais"></section>
+  <section class="vdash-grid">
+    <article class="vdash-panel">
+      <header><div><span>01 / EXECUÇÃO</span><h2>Entregas por status</h2><p>Distribuição das entregas conforme o status atual.</p></div><b>STATUS</b></header>
+      <div id="vdashStatusChart" class="vdash-chart-list"></div>
+      <footer id="vdashStatusFoot"></footer>
+    </article>
+    <article class="vdash-panel">
+      <header><div><span>02 / TERRITÓRIO</span><h2>Entregas por cidade</h2><p>Municípios com maior concentração de entregas.</p></div><b>TOP 8</b></header>
+      <div id="vdashCityChart" class="vdash-chart-list"></div>
+      <footer id="vdashCityFoot"></footer>
+    </article>
+    <article class="vdash-panel">
+      <header><div><span>03 / OPERAÇÃO</span><h2>Entregas por motorista</h2><p>Volume de entregas associado a cada motorista.</p></div><b>TOP 8</b></header>
+      <div id="vdashDriverChart" class="vdash-chart-list"></div>
+      <footer id="vdashDriverFoot"></footer>
+    </article>
+    <article class="vdash-panel">
+      <header><div><span>04 / DISTRIBUIÇÃO</span><h2>Entregas por período</h2><p>Distribuição entre os períodos de atendimento.</p></div><b>PERÍODO</b></header>
+      <div id="vdashPeriodChart" class="vdash-chart-list"></div>
+      <footer id="vdashPeriodFoot"></footer>
+    </article>
+  </section>
+  <div class="vdash-disclaimer">Os indicadores refletem os dados retornados pelo sistema e os filtros selecionados nesta página. Esta área não permite editar entregas, alterar status ou configurar Motivos de atraso.</div>
+</section>
   </main>
 
   <button id="sidebarDireitoToggle" onclick="alternarSidebarDireito_()" title="Minimizar/maximizar lista">›</button>
@@ -949,6 +1052,8 @@ async function carregarEntregas(retry){
     document.getElementById('ultimaAtualizacao').textContent = 'atualizado ' + new Date().toLocaleTimeString('pt-BR');
     populaMotoristas();
     aplicarFiltros(primeiraCarga);
+    prepararFiltrosDashboardVendedores_();
+    atualizarDashboardVendedores_();
     if(primeiraCarga) ocultarLoadingPublico_();
   }catch(err){
     if(primeiraCarga) erroLoadingPublico_(err.message||err);
@@ -1018,7 +1123,9 @@ function aplicarFiltros(ajustarZoom){
   entregasParaTabela = todasEntregas;
 
   salvarPreferencias();
-  if (modoAtual === 'tabela') renderTabela(ajustarZoom === false); else render(ajustarZoom);
+  if(modoAtual==='tabela')renderTabela(ajustarZoom===false);
+  else if(modoAtual==='dashboard')atualizarDashboardVendedores_();
+  else render(ajustarZoom);
 }
 
 function populaMotoristas(){
@@ -1124,19 +1231,28 @@ document.getElementById('motoristaSelect').addEventListener('change', aplicarFil
 /* ===== TABELA (só leitura — sem inputs de edição, sem botão de remover) ===== */
 
 function mostrarView(modo){
-  modoAtual = modo;
-  document.getElementById('btnVerMapa').classList.toggle('active', modo === 'mapa');
-  document.getElementById('btnVerTabela').classList.toggle('active', modo === 'tabela');
-  document.getElementById('map').style.display = (modo === 'mapa') ? 'block' : 'none';
-  document.getElementById('tableView').style.display = (modo === 'tabela') ? 'block' : 'none';
-  const app = document.getElementById('app');
-  app.classList.toggle('tabela-ativa', modo === 'tabela');
-  document.getElementById('sidebarDireitoToggle').style.display = (modo === 'tabela') ? 'none' : 'flex';
-  if (modo === 'mapa'){
-    setTimeout(function(){ map.invalidateSize(); }, 50);
+  if(!['mapa','tabela','dashboard'].includes(modo))modo='mapa';
+  modoAtual=modo;
+  document.getElementById('btnVerMapa').classList.toggle('active',modo==='mapa');
+  document.getElementById('btnVerTabela').classList.toggle('active',modo==='tabela');
+  document.getElementById('btnVerDashboard').classList.toggle('active',modo==='dashboard');
+  document.getElementById('map').style.display=modo==='mapa'?'block':'none';
+  document.getElementById('mapLegend').style.display=modo==='mapa'?'flex':'none';
+  document.getElementById('tableView').style.display=modo==='tabela'?'block':'none';
+  document.getElementById('dashboardView').hidden=modo!=='dashboard';
+  const app=document.getElementById('app');
+  const main=document.getElementById('mainContent');
+  app.classList.toggle('tabela-ativa',modo==='tabela');
+  app.classList.toggle('dashboard-ativa',modo==='dashboard');
+  main.classList.toggle('dashboard-ativa',modo==='dashboard');
+  document.getElementById('sidebarDireitoToggle').style.display=(modo==='dashboard'||modo==='tabela')?'none':'flex';
+  if(modo==='mapa'){
+    setTimeout(function(){map.invalidateSize();},50);
     render();
-  } else {
+  }else if(modo==='tabela'){
     renderTabela();
+  }else{
+    atualizarDashboardVendedores_();
   }
 }
 
@@ -1402,6 +1518,116 @@ function renderTabela(ehAtualizacaoAutomatica){
   container.innerHTML = html;
 }
 
+/* ===== DASHBOARD DE ENTREGAS · SOMENTE VISUALIZAÇÃO ===== */
+function formatarNumeroVdash_(valor){
+  return Number(valor||0).toLocaleString('pt-BR');
+}
+function escaparVdash_(valor){
+  return String(valor==null?'':valor).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function vdashListaFiltrada_(){
+  const de=document.getElementById('vdashDateFrom')?.value||'';
+  const ate=document.getElementById('vdashDateTo')?.value||'';
+  const motorista=document.getElementById('vdashDriver')?.value||'';
+  const periodo=document.getElementById('vdashPeriod')?.value||'';
+  const status=document.getElementById('vdashStatus')?.value||'';
+  return todasEntregas.filter(function(d){
+    const data=String(d.data||'');
+    if(de&&data&&data<de)return false;
+    if(ate&&data&&data>ate)return false;
+    if(motorista&&String(d.motorista||'')!==motorista)return false;
+    if(periodo&&String(d.periodo||'INDEFINIDO')!==periodo)return false;
+    const st=String(d.status||'').trim().toUpperCase()||'VAZIO';
+    if(status&&st!==status)return false;
+    return true;
+  });
+}
+function renderizarBarrasVdash_(id,linhas,rodape){
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(!linhas.length){el.innerHTML='<div class="vdash-empty">Sem registros para os filtros selecionados.</div>';return;}
+  const max=Math.max(1,...linhas.map(x=>x.valor));
+  el.innerHTML=linhas.map(function(item){
+    const pct=linhas.length&&item.valor?Math.max(2,item.valor/max*100):0;
+    const detalhe=item.detalhe||item.valor+' registro(s)';
+    return '<div class="vdash-row pbi-tooltip-target" tabindex="0" data-pbi-title="'+escaparVdash_(item.nome)+'" data-pbi-value="'+escaparVdash_(formatarNumeroVdash_(item.valor))+'" data-pbi-detail="'+escaparVdash_(detalhe)+'">'+
+      '<span class="vdash-row-label">'+escaparVdash_(item.nome)+'</span>'+
+      '<div class="vdash-track"><div class="vdash-fill" style="width:'+pct+'%"></div></div>'+
+      '<strong class="vdash-value">'+formatarNumeroVdash_(item.valor)+'</strong></div>';
+  }).join('');
+  const foot=document.getElementById(rodape);
+  if(foot)foot.textContent='Base: '+formatarNumeroVdash_(linhas.reduce((s,x)=>s+x.valor,0))+' registro(s) contabilizados conforme os filtros.';
+}
+function atualizarDashboardVendedores_(){
+  const lista=vdashListaFiltrada_();
+  const entregues=lista.filter(d=>String(d.status||'').trim().toUpperCase()==='ENTREGUE').length;
+  const andamento=lista.filter(d=>String(d.status||'').trim().toUpperCase()==='EM ANDAMENTO').length;
+  const fila=lista.filter(d=>String(d.status||'').trim().toUpperCase()==='EM FILA').length;
+  const hoje=new Date();
+  hoje.setHours(0,0,0,0);
+  const atrasadas=lista.filter(d=>{
+    const st=String(d.status||'').trim().toUpperCase();
+    const previsao=String(d.previsaoOriginal||d.data||'');
+    return !['ENTREGUE','CANCELAR'].includes(st)&&/^\d{4}-\d{2}-\d{2}$/.test(previsao)&&previsao<hoje.toISOString().slice(0,10);
+  }).length;
+  const taxa=lista.length?Math.round(entregues/lista.length*100):0;
+  const kpis=[
+    ['Entregas no período',lista.length,'Registros incluídos nos filtros'],
+    ['Entregues',entregues,'Status concluído'],
+    ['Taxa de conclusão',taxa+'%','Entregues divididos pelo total do período'],
+    ['Em andamento',andamento,'Entregas em execução'],
+    ['Em fila',fila,'Entregas aguardando execução'],
+    ['Atrasadas',atrasadas,'Pendentes após a data prevista original']
+  ];
+  const k=document.getElementById('vdashKpis');
+  if(k)k.innerHTML=kpis.map(function(x){
+    return '<article class="vdash-kpi pbi-tooltip-target" tabindex="0" data-pbi-title="'+escaparVdash_(x[0])+'" data-pbi-value="'+escaparVdash_(formatarNumeroVdash_(typeof x[1]==='number'?x[1]:Number(String(x[1]).replace('%',''))))+'" data-pbi-detail="'+escaparVdash_(x[2])+'"><span>'+escaparVdash_(x[0])+'</span><strong>'+escaparVdash_(typeof x[1]==='number'?formatarNumeroVdash_(x[1]):x[1])+'</strong><small>'+escaparVdash_(x[2])+'</small></article>';
+  }).join('');
+
+  const statusMap=[
+    {nome:'Entregue',valor:entregues,detalhe:'Entregas com status ENTREGUE.'},
+    {nome:'Em andamento',valor:andamento,detalhe:'Entregas em execução no momento.'},
+    {nome:'Em fila',valor:fila,detalhe:'Entregas aguardando execução.'},
+    {nome:'Outros / sem status',valor:Math.max(0,lista.length-entregues-andamento-fila),detalhe:'Registros com outros status ou sem status preenchido.'}
+  ];
+  renderizarBarrasVdash_('vdashStatusChart',statusMap,'vdashStatusFoot');
+  const agrupar=function(chave){
+    const mapa={};
+    lista.forEach(d=>{const nome=String(d[chave]||'Não informado').trim()||'Não informado';mapa[nome]=(mapa[nome]||0)+1;});
+    return Object.keys(mapa).map(nome=>({nome:nome,valor:mapa[nome],detalhe:mapa[nome]+' entrega(s) associada(s) a '+nome+'.'})).sort((a,b)=>b.valor-a.valor||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,8);
+  };
+  const cidades=agrupar('cidade');
+  renderizarBarrasVdash_('vdashCityChart',cidades,'vdashCityFoot');
+  const motoristas=agrupar('motorista');
+  renderizarBarrasVdash_('vdashDriverChart',motoristas,'vdashDriverFoot');
+  const periodos=[
+    {nome:'Manhã',valor:lista.filter(d=>String(d.periodo||'').toUpperCase()==='MANHÃ').length,detalhe:'Entregas previstas para o período da manhã.'},
+    {nome:'Tarde',valor:lista.filter(d=>String(d.periodo||'').toUpperCase()==='TARDE').length,detalhe:'Entregas previstas para o período da tarde.'},
+    {nome:'Não definido',valor:lista.filter(d=>!['MANHÃ','TARDE'].includes(String(d.periodo||'').toUpperCase())).length,detalhe:'Entregas sem período definido.'}
+  ];
+  renderizarBarrasVdash_('vdashPeriodChart',periodos,'vdashPeriodFoot');
+  const updated=document.getElementById('vdashUpdatedAt');
+  if(updated)updated.textContent='Atualizado em '+new Date().toLocaleString('pt-BR');
+}
+function prepararFiltrosDashboardVendedores_(){
+  const de=document.getElementById('vdashDateFrom'),ate=document.getElementById('vdashDateTo');
+  const driver=document.getElementById('vdashDriver');
+  const currentDe=document.getElementById('dataDeInput')?.value||'';
+  const currentAte=document.getElementById('dataAteInput')?.value||'';
+  if(de&&!de.value)de.value=currentDe;
+  if(ate&&!ate.value)ate.value=currentAte;
+  if(driver){
+    const atual=driver.value;
+    const nomes=[...new Set(todasEntregas.map(d=>String(d.motorista||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    driver.innerHTML='<option value="">Todos</option>'+nomes.map(n=>'<option value="'+escaparVdash_(n)+'">'+escaparVdash_(n)+'</option>').join('');
+    driver.value=nomes.includes(atual)?atual:'';
+  }
+}
+function limparFiltrosDashboardVendedores_(){
+  ['vdashDateFrom','vdashDateTo','vdashDriver','vdashPeriod','vdashStatus'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  atualizarDashboardVendedores_();
+}
+
 // ===== INÍCIO =====
 carregarPreferencias();
 restaurarSidebar_();
@@ -1419,5 +1645,69 @@ setInterval(carregarEntregas, INTERVALO_ATUALIZACAO_MS);
 setInterval(carregarLocalizacoesMotoristas, 15000);
 </script>
 <script src="./pwa-register.js" defer></script>
+<script>
+(function(){
+  if(window.__perfinortePowerBITooltips)return;
+  window.__perfinortePowerBITooltips=true;
+  const SELECTOR='.dashboard-kpi,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-cycle-hero,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
+  const tip=document.createElement('div');
+  tip.className='pbi-tooltip';
+  tip.setAttribute('role','tooltip');
+  tip.innerHTML='<div class="pbi-tooltip-kicker">PERFINORTE · INDICADOR</div><div class="pbi-tooltip-title"></div><div class="pbi-tooltip-value"></div><div class="pbi-tooltip-detail"></div><div class="pbi-tooltip-source">Passe o mouse ou foque para consultar a definição do indicador.</div>';
+  document.body.appendChild(tip);
+  let ativo=null;
+  function texto(el,sel){const n=el.querySelector(sel);return n?(n.textContent||'').trim():'';}
+  function indexar(root){
+    if(!root||!root.querySelectorAll)return;
+    const els=[];
+    if(root.matches&&root.matches(SELECTOR))els.push(root);
+    root.querySelectorAll(SELECTOR).forEach(el=>els.push(el));
+    els.forEach(el=>{
+      if(el.dataset.pbiReady==='1')return;
+      const title=el.dataset.pbiTitle||texto(el,'.k-label,.dash-panel-head h2,.dash-panel h2,.fleet-panel h2,.vdash-panel h2,.dash-city-name,.dash-client-name,.dash-3d-label,.dash-row-label,.dash-mini-stat small,.fleet-kpi small,.vdash-kpi span');
+      const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.fleet-kpi strong,.vdash-kpi strong');
+      const note=el.dataset.pbiDetail||texto(el,'.k-note,.dash-panel-head p,.dash-panel>header p,.fleet-panel p,.dash-mini-stat small,.dash-footnote,.dash-cycle-row,.dash-city-item,.dash-client-row,.vdash-panel header p,.vdash-kpi small,.vdash-row-label');
+      const detail=el.dataset.pbiDetail||note;
+      if(!title&&!value&&!detail)return;
+      if(!el.dataset.pbiTitle)el.dataset.pbiTitle=title||'Detalhamento';
+      if(!el.dataset.pbiValue)el.dataset.pbiValue=value;
+      if(!el.dataset.pbiDetail)el.dataset.pbiDetail=detail||'Detalhamento do indicador exibido no dashboard.';
+      el.dataset.pbiReady='1';
+      el.classList.add('pbi-tooltip-target');
+      if(!el.hasAttribute('tabindex')&&!/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.setAttribute('tabindex','0');
+      if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Detalhes: '+(el.dataset.pbiTitle||'indicador'));
+    });
+  }
+  function pos(x,y){
+    const pad=14,w=tip.offsetWidth||290,h=tip.offsetHeight||120;
+    let left=x+16,top=y+16;
+    if(left+w>window.innerWidth-pad)left=x-w-16;
+    if(top+h>window.innerHeight-pad)top=y-h-16;
+    tip.style.left=Math.max(pad,left)+'px';
+    tip.style.top=Math.max(pad,top)+'px';
+  }
+  function show(el,x,y){
+    if(!el)return;
+    indexar(el);
+    if(!el.dataset.pbiTitle)return;
+    ativo=el;
+    tip.querySelector('.pbi-tooltip-title').textContent=el.dataset.pbiTitle;
+    tip.querySelector('.pbi-tooltip-value').textContent=el.dataset.pbiValue||'';
+    tip.querySelector('.pbi-tooltip-value').style.display=el.dataset.pbiValue?'block':'none';
+    tip.querySelector('.pbi-tooltip-detail').textContent=el.dataset.pbiDetail||'Detalhamento do indicador.';
+    tip.classList.add('is-visible');
+    pos(x||Math.round(window.innerWidth*.6),y||Math.round(window.innerHeight*.4));
+  }
+  function target(e){return e.target&&e.target.closest?e.target.closest(SELECTOR):null;}
+  document.addEventListener('pointerover',e=>{const el=target(e);if(el&&el!==ativo)show(el,e.clientX,e.clientY);});
+  document.addEventListener('pointermove',e=>{if(ativo&&tip.classList.contains('is-visible'))pos(e.clientX,e.clientY);});
+  document.addEventListener('pointerout',e=>{const el=target(e);if(el&&(!e.relatedTarget||!el.contains(e.relatedTarget))){ativo=null;tip.classList.remove('is-visible');}});
+  document.addEventListener('focusin',e=>{const el=target(e);if(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top+r.height/2);}});
+  document.addEventListener('focusout',e=>{const el=target(e);if(el){ativo=null;tip.classList.remove('is-visible');}});
+  indexar(document);
+  const obs=new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)indexar(n);}));});
+  obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
