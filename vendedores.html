@@ -1649,7 +1649,7 @@ setInterval(carregarLocalizacoesMotoristas, 15000);
 (function(){
   if(window.__perfinortePowerBITooltips)return;
   window.__perfinortePowerBITooltips=true;
-  const SELECTOR='.dashboard-kpi,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-cycle-hero,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
+  const SELECTOR='.dashboard-kpi,.dashboard-card,.dashboard-ranking-card,.dash-panel,.dash-mini-stat,.dash-city-item,.dash-client-row,.dash-cycle-row,.dash-3d-col,.dash-stack-row,.dash-portfolio-visual,.dash-portfolio-legend div,.dash-cycle-hero,.dash-bar-row,.dash-week,.dashboard-table tbody tr,.fleet-kpi,.fleet-panel,.fleet-donut,.fleet-chart-note,.vdash-kpi,.vdash-panel,.vdash-row';
   const tip=document.createElement('div');
   tip.className='pbi-tooltip';
   tip.setAttribute('role','tooltip');
@@ -1664,8 +1664,8 @@ setInterval(carregarLocalizacoesMotoristas, 15000);
     root.querySelectorAll(SELECTOR).forEach(el=>els.push(el));
     els.forEach(el=>{
       if(el.dataset.pbiReady==='1')return;
-      const title=el.dataset.pbiTitle||texto(el,'.k-label,.dash-panel-head h2,.dash-panel h2,.fleet-panel h2,.vdash-panel h2,.dash-city-name,.dash-client-name,.dash-3d-label,.dash-row-label,.dash-mini-stat small,.fleet-kpi small,.vdash-kpi span');
-      const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.fleet-kpi strong,.vdash-kpi strong');
+      const title=el.dataset.pbiTitle||texto(el,'.k-label,.dashboard-card-heading h2,.dash-panel-head h2,.dash-panel h2,.fleet-panel h2,.vdash-panel h2,.dash-city-name,.dash-client-name,.dash-3d-label,.dash-row-label,.dash-week small,.dash-bar-row .dash-row-label,.dashboard-table td:first-child,.dash-mini-stat small,.fleet-kpi small,.vdash-kpi span');
+      const value=el.dataset.pbiValue||texto(el,'.k-value,.dash-mini-stat strong,.dash-city-count,.dash-client-value,.dash-cycle-count,.dash-3d-value,.dash-row-total,.dash-bar-value,.dash-week strong,.dashboard-table td:nth-child(2),.fleet-kpi strong,.vdash-kpi strong');
       const note=el.dataset.pbiDetail||texto(el,'.k-note,.dash-panel-head p,.dash-panel>header p,.fleet-panel p,.dash-mini-stat small,.dash-footnote,.dash-cycle-row,.dash-city-item,.dash-client-row,.vdash-panel header p,.vdash-kpi small,.vdash-row-label');
       const detail=el.dataset.pbiDetail||note;
       if(!title&&!value&&!detail)return;
